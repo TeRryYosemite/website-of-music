@@ -1,0 +1,221 @@
+/* 调整按钮组的样式 */
+.navbar-nav > li > a { padding-top: 25px; padding-bottom: 25px; }
+.navbar-nav > li > a:hover { background-color: #333; color: #fff; }
+.navbar-nav > li.active > a { background-color: #333; color: #fff; }
+.navbar-default .navbar-toggle { border-color: #333; }
+.navbar-default .navbar-toggle:hover, .navbar-default .navbar-toggle:focus { background-color: #333; }
+
+/* 修正按钮的样式 */
+.btn { border-radius: 3px; }
+.btn-success { background-color: #5cb85c; border-color: #4cae4c; }
+.btn-success:hover, .btn-success:focus { background-color: #4cae4c; border-color: #398439; }
+.btn-success:active, .btn-success.active, .open > .dropdown-toggle.btn-success { background-color: #4cae4c; border-color: #398439; }
+
+/* 调整 .jumbotron 的样式 */
+.jumbotron { background-color: #f8f8f8; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.jumbotron h1, .jumbotron h4 { margin-top: 0; }
+
+/* 调整 .thumbnail 的样式 */
+.thumbnail { border: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.3s ease-in-out; }
+.thumbnail:hover { transform: scale(1.05); }
+
+/* 修正分页样式 */
+.pagination > li > a, .pagination > li > span { border-radius: 3px; }
+.pagination > li > a:hover, .pagination > li > span:hover, .pagination > li > a:focus, .pagination > li > span:focus { background-color: #333; color: #fff; }
+.pagination > .active > a, .pagination > .active > span { background-color: #333; color: #fff; }
+
+/* 修正其他样式 */
+.well { background-color: #f8f8f8; border-color: #ddd; }
+.carousel-control { font-size: 40px; }
+#foot { color: #aaa; background-color: #333; }
+
+/* 按钮居中 */
+.btn-center { text-align: center; }
+
+/* 音乐播放器 */
+
+.musicbar{
+    background: url("../music.images/music-bar.png")  repeat-x 0 0;
+}
+.musicbar-center{
+    width: 982px;
+    height: 53px;
+    margin:0 auto;
+}
+.bofang-icon{
+    width: 130px;
+    padding-top:13px;
+    float: left;
+}
+.bofang-icon .prev,.next,.startBtn{
+    float:left;
+    display: block;
+    width: 28px;
+    height: 28px;
+    background: url("../music.images/music-bar.png") no-repeat 0 -129px;
+    margin-right: 3px;
+}
+.bofang-icon .prev:hover{
+    background-position: -30px -129px;
+}
+.bofang-icon .next{
+    background-position: -80px -129px;
+}
+.bofang-icon .next:hover{
+    background-position: -110px -129px;
+}
+.bofang-icon .startBtn{
+    width: 36px;
+    height: 36px;
+    background-position:  0 -206px;
+}
+.bofang-icon .startBtn:hover{
+    background-position: -40px -206px;
+}
+.music-img{
+    float:left;
+    width: 34px;
+    height: 34px;
+    margin-top: 9.5px;
+    position: relative;
+}
+.music-img{
+    width: 34px;
+    height: 34px;
+    border:0;
+    margin-right: 8px;
+}
+.music-img>a{
+    width: 34px;
+    height: 35px;
+    top:0;
+    left:0;
+    position: absolute;
+    background: url("../music.images/music-bar.png") no-repeat 0 -80px;
+}
+.play{
+    position: relative;
+    float:left;
+    width: 608px;
+}
+.play .song-inf{
+    padding-top:5px;
+    height: 23px;
+    line-height: 28px;
+}
+.play .song-inf .name{
+    float: left;
+    color:#e8e8e8;
+    font-size:12px;
+    text-decoration: none;
+}
+.play .song-inf span,span a{
+    margin:0 5px;
+    float:left;
+   color:#9b9b9b;
+   font-size:12px;
+    text-decoration: none;
+}
+.play .song-inf .link{
+    margin-top: 8px;
+    width: 14px;
+    height: 15px;
+    float:left;
+    display: block;
+    background: url("../music.images/music-bar.png") no-repeat -130px -103px;
+}
+.play .playitem{
+    margin-left: 10px;
+    margin-top:5px;
+    width: 493px;
+}
+.play .playitem .progress{
+    float: left;
+    width: 493px;
+    height: 9px;
+    background: url("../music.images/playbar.png") right 0;
+}
+.play .playitem .progress .curr-progress{
+    width: 0;
+    height: 100%;
+    position: relative;
+    background: url("../music.images/playbar.png") left -66px;
+}
+.play .playitem .progress .curr-progress .switch{
+    position: absolute;
+    top:-7px;
+    left:-13px;
+    display: block;
+    width: 22px;
+    height: 24px;
+    background: url("../music.images/music-icon.png") no-repeat 0 -250px;
+}
+.play .playitem .audioTime
+{
+    position: absolute;
+    left:510px;
+    color:#797979;
+   font-size:12px;
+}
+.play .playitem .audioTime .curr-time{
+    color:#a1a1a1;
+}
+.download-icon{
+    width: 60px;
+    float: left;
+    padding-top:11px;
+    margin-right: 15px;
+}
+.download-icon .down,.share{
+    display: block;
+    float: left;
+    width: 25px;
+    height: 25px;
+    background: url("../music.images/music-bar.png") no-repeat -84px -160px;
+    margin-right: 8px;
+}
+.download-icon .share{
+    background-position: -118px -160px;
+    margin-right: 0;
+}
+.download-icon .down:hover{
+    background-position: -84px -186px;
+}
+.download-icon .share:hover{
+    background-position: -118px -186px;
+}
+.adjust{
+    float:left;
+    width: 70px;
+    padding-top:11px;
+}
+.adjust .voice,.mode{
+    display: block;
+    float: left;
+    width: 25px;
+    height: 25px;
+    background: url("../music.images/music-bar.png") no-repeat -2px -244px;
+    margin-right: 3px;
+}
+.adjust .mode{
+    background-position: -3px -340px;
+}
+.circle-list{
+    float:left;
+    width: 56px;
+    padding-top:11px;
+}
+.circle-list .list{
+    width: 56px;
+    height: 36px;
+    float: left;
+    display: block;
+    background: url("../music.images/music-bar.png") no-repeat -42px -64px;
+    color:#666;
+    text-align: center;
+    line-height: 36px;
+    font-size: 12px;
+    text-decoration: none;
+
+}
+

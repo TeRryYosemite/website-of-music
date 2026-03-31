@@ -1,0 +1,421 @@
+
+      /* 基本样式 */
+body  {
+    height: 100%;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    /*overflow: hidden;  隐藏页面默认滚动条，因为我们将使用自定义的视频滚动 */
+        /* 移除背景图片 */
+    background: none;
+    }
+    
+video {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);/* 让视频撑满整个页面 */
+    z-index: -1; /* 确保视频在所有其他元素的底层 */
+    }
+    
+
+header {
+    position: fixed; /* 添加固定定位 */
+    width: 100%;
+    background-color: rgba(0, 0, 0, 1); /* 增加背景透明度 0-1*/
+    color: #ffffff;
+    padding: 10px;    /*顶部栏上下大小*/
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* 导航样式 */
+nav {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between; /* 将内容分散放置 */
+    align-items: center;
+    text-align: left;
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: flex-start;
+}
+
+nav ul li {
+    margin-right: 15px;   /*左右边距*/
+}
+
+nav a.login {
+    margin-left: 100px; /* 将登录和注册推到最右侧 */
+}
+nav a.register {
+    margin-left: 0px; /* 将登录和注册推到最右侧 */
+}
+
+nav a {
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    font-size: 21px;
+    padding: 10px 15px;/*上、右、下、左宽度*/
+    border-radius: 20px;
+    border: none;
+    font-family: '楷体';
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    background-color: blue;
+    color: pink;
+}
+
+nav a:active {
+    color: yellow;
+}
+
+/* 搜索框样式 */
+.nav-searchbox {
+    float: right;
+    margin-right: 16px;
+}
+
+.nav-input {
+    position: relative;
+    width: 158px;
+    height: 32px;
+}
+
+.nav-input i {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    font-size: 18px; /* Adjust the font size as needed */
+    color: #9b9b9b;
+    cursor: pointer; /* 添加手型光标，使图标看起来可点击 */
+}
+
+.nav-input input[type="text"] {
+    width: 100%;
+    height: 100%;
+    padding-left: 30px; /* Adjust the padding as needed */
+    border: 1px solid transparent;
+    border-radius: 32px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    outline: none;
+}
+
+/* Optional: Style the input on focus */
+.nav-input input[type="text"]:focus {
+    border-color: #007BFF; /* Adjust the color as needed */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Adjust the box shadow as needed */
+}
+
+/* Logo样式 */
+.logo {
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo a {
+    text-decoration: none;
+    color: pink;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.logo img {
+    max-height: 60px;
+    vertical-align: middle;
+    margin-left: auto; /* 将图片推到左侧 */
+}
+
+.logo span {
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background-color: #ee5044;
+    margin-right: 0px;/*右*/
+    margin-left: 3px;/*左*/
+    border-radius: 2px;
+}
+
+.logoo {
+    height: 28px;
+    vertical-align: -4px;
+}
+
+.logo-b {
+    margin-right: 15px;
+}
+
+/* 主要内容区域 */
+
+/* 背景部分 */
+/* 第二排 推荐 */
+.recommend {
+    width: 100%;
+    height: 34px;
+    border-bottom: 4px solid #a40011;
+    background-color: #c20c0c;
+    position: relative;
+    top: 80px; /* 根据实际情况调整此值，使其与header之间有合适的间距 */
+}
+
+/* 推荐盒子样式 */
+.recommend-box {
+    font-size: 16px; /* 调整字体大小 */
+    text-align: center; /* 文字居中 */
+    padding: 7px 0; /* 调整上下内边距 */
+}
+
+/* 推荐列表样式 */
+.recommend-box ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 推荐列表项样式 */
+.recommend-box li {
+    display: inline-block;
+    margin-right: 50px; /* 调整项之间的间距 */
+}
+
+/* 推荐链接样式 */
+.recommend-box li a {
+    text-decoration: none;
+    color: #333; /* 调整链接颜色 */
+    font-weight: bold; /* 加粗字体 */
+    transition: color 0.3s; /* 添加颜色过渡效果 */
+}
+
+/* 鼠标悬停时的颜色变化 */
+.recommend-box li a:hover {
+    color: #c20c0c; /* 修改悬停时的颜色 */
+}
+
+/* 右侧箭头样式 */
+.R {
+    margin-left: 5px; /* 调整箭头与文字之间的间距 */
+    vertical-align: middle; /* 使箭头垂直居中 */
+}
+
+/* 调整Swiper轮播图容器大小 */
+.swiper-container {
+    width: 100%;
+    max-width: 800px;
+    height: 200px;
+    margin: 20px auto;
+    position: relative; /* 改为 relative */
+    top: 60px;
+    left: 0; /* 将 left 设置为 0 */
+    border-bottom: 4px solid #19e277;
+}
+
+/* 让轮播图中的图片水平和垂直居中 */
+.swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%; /* 保证轮播项高度与容器高度一致 */
+}
+
+/* 调整Swiper轮播图中图片大小 */
+.swiper-container img {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%; /* 使用百分比使其相对于父容器宽度自适应 */
+    height: auto; /* 让高度根据宽度自动调整，保持图片比例 */
+    object-fit: cover;
+    transition: transform 0.3s ease;
+    transform: translateX(0); /* 将初始位置改为 0 */
+}
+
+/* 隐藏非当前活动的轮播项 */
+.swiper-slide:not(.swiper-slide-active) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+/* 显示当前活动的轮播项 */
+.swiper-slide-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+.marquee-container {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 15px; /* 调整容器高度 */
+    margin-top: 650px; /* 或者使用 transform: translateY(65px); */
+}
+/*section*/
+/* 音乐特色区域样式 */
+.music-features {
+    padding: 50px 0;
+    background-color: #f5f5f5; /* 轻灰色背景，提升区域的视觉隔离 */
+    color: #333;
+    text-align: center;
+}
+
+.music-features h2 {
+    margin-bottom: 30px;
+    color: #000;
+}
+
+.feature-list {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+}
+
+.feature-item {
+    width: 30%;
+    margin-bottom: 20px;
+}
+
+.feature-item img {
+    max-width: 100%;
+    height: auto;
+}
+
+.feature-item h3 {
+    margin: 15px 0 10px;
+}
+
+.feature-item p {
+    color: #666;
+}
+
+/* 确保在小屏幕设备上也能良好展示 */
+@media (max-width: 768px) {
+    .feature-item {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+}
+
+/* 热门歌手展示样式 */
+.hot-artists {
+    background-color: #fff;
+    padding: 50px 0;
+}
+
+.hot-artists h2,
+.latest-albums h2 {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.artists-list,
+.albums-list {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+}
+
+.artist-item,
+.album-item {
+    width: 20%;
+    margin-bottom: 20px;
+}
+
+.artist-item img,
+.album-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+}
+
+.artist-item h3,
+.album-item h3 {
+    margin: 10px 0;
+}
+
+.album-item p {
+    color: #666;
+}
+
+/* 最新专辑推荐样式 */
+.latest-albums {
+    background-color: #f9f9f9;
+    padding: 50px 0;
+}
+
+/* 调整为小屏幕时每个项目的宽度 */
+@media (max-width: 768px) {
+    .artist-item,
+    .album-item {
+        width: 45%; /* 在小屏幕上占据更多空间 */
+    }
+}
+
+/* 使图片不为圆形 */
+.album-item img {
+    border-radius: 5px; /* 修改为轻微的圆角 */
+}
+
+/* 页脚样式 */
+footer {
+    text-align: center;
+    background-color: #333; /* 渐变色 */
+    color: #fff;
+    padding: 10px 0;
+    position:relative;
+    bottom: 0;
+    width: 100%;
+}
+
+footer p {
+    margin: 0;
+    font-size: 14px; /* 调整字体大小 */
+}
+
+/* 链接样式，如果有需要添加 */
+footer a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 10px; /* 调整链接之间的间距 */
+    font-family: '楷体';
+}
+
+footer a:hover {
+    text-decoration: underline; /* 鼠标悬停时添加下划线效果 */
+}
+
+.copyright{
+    font-size: 12px;
+    color: #999;
+    padding-top: 23px;
+  }
+  .copyright p {
+    line-height: 20px;
+    text-align: center;
+  }
+  .copyright p a{
+    display: inline;
+  }
+  .copyright p a:hover{
+    color: #31c27c;
+  }
+

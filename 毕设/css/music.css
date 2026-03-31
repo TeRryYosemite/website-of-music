@@ -1,0 +1,118 @@
+/* 全局样式重置 */
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box; /* 添加box-sizing以确保布局的一致性 */
+  }
+  
+  /* 列表样式 */
+  ul {
+	list-style: none;
+  }
+  
+  /* 列表项显示为内联块 */
+  ul li {
+	display: inline-block; /* 改为inline-block以提供更好的控制 */
+  }
+  
+  /* 链接样式 */
+  a:link {
+	text-decoration: none;
+  }
+  
+  /* 页面主体样式 */
+  body {
+	background-size: auto 50%;
+	height: 800px;
+	font-family: "楷体", sans-serif; /* 设置默认字体 */
+  }
+  
+  /* 页面左侧部分样式 */
+  #left,
+  #left-content {
+	width: 45%;
+	position: absolute;
+	left: 0;
+  }
+  
+  #left {
+	top: 0;
+  }
+  
+  #left-content {
+	bottom: 0;
+  }
+  
+  /* 页面右侧部分样式 */
+  #right {
+	width: 45%;
+	height: 700px;
+	margin-top: 70px;
+	float: right;
+  }
+  
+  #right-top {
+	width: 80%;
+	height: 100px;
+  }
+  
+  /* 标题样式 */
+  h1, h2 {
+	color: white;
+  }
+  
+  h2 {
+	font-size: 15px;
+  }
+  
+  /* 歌词区域样式 */
+  #right-middle {
+	width: 80%;
+	height: 500px;
+	overflow: hidden;
+	position: relative;
+  }
+  
+  .marquee {
+	padding-top: 30px;
+	white-space: nowrap;
+	position: absolute;
+	animation: marquee 50s linear infinite;
+	overflow-y: scroll;
+	max-height: 600px;
+  }
+  
+  /* 自定义滚动条样式 */
+  .marquee::-webkit-scrollbar {
+	width: 12px;
+  }
+  
+  .marquee::-webkit-scrollbar-thumb {
+	background-color: #ff8080;
+	border-radius: 10px;
+  }
+  
+  .marquee::-webkit-scrollbar-track {
+	background-color: #222;
+  }
+  
+  @keyframes marquee {
+	0% {
+	  transform: translateY(0);
+	}
+	100% {
+	  transform: translateY(-100%);
+	}
+  }
+  
+  /* 段落样式 */
+  .marquee p,
+  p {
+	font-style: italic;
+	font-weight: 300;
+	font-size: 25px;
+	color: pink;
+	text-align: center;
+	line-height: 30px;
+  }
+  

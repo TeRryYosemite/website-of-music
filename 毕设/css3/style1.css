@@ -1,0 +1,124 @@
+/* 调整按钮样式 */
+.btn {
+    border-radius: 20px;
+}
+
+.btn-success {
+    align: center; /* 此处可能不需要 */
+}
+
+/* 修正顶部导航栏样式 */
+.top {
+    width: 100%;
+    height: 80px;
+    background-color: #000000;
+    display: flex;
+    align-items: center;
+}
+
+.aa {
+    width: 260px;
+}
+
+.aa span {
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    margin-left: 10px;
+}
+
+.nav {
+    width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    display: flex;
+    justify-content: center;
+}
+
+.right {
+    width: 455px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.bb {
+    width: 160px;
+    height: 40px;
+    margin-right: 80px;
+}
+
+/* 修正 jumbotron 样式 */
+.jumbotron {
+    margin-top: 85px;
+    padding: 48px 0 48px 120px;
+}
+
+.jumbotron p {
+    font-size: 14px;
+    text-indent: 2em;
+}
+
+/* 修正表格样式 */
+.table-striped>tbody>tr:nth-of-type(odd) {
+    background-color: pink;
+}
+
+.table-hover>tbody>tr:hover {
+    background-color: bisque;
+}
+
+.table-hover>tbody>tr a {
+    color: #CCC;
+}
+
+.table-hover>tbody>tr a:hover {
+    background-color: #999;
+}
+
+/* 修正进度条样式 */
+.progress-bar {
+    background-color: #FF0000;
+}
+
+/* 修正页脚样式 */
+#foot {
+    height: 200px;
+    font: normal 12px/1.5 Microsoft YaHei, Arial, san-serif;
+    color: #aaa;
+    background-color: #3f3f3f;
+    overflow: hidden;
+    text-align: center;
+}
+
+.trail-box {
+    width: 860px;
+    height: 200px;
+    font: normal 12px/1.5 Microsoft YaHei, Arial, san-serif;
+    color: #aaa;
+    outline: 0;
+    border: 0;
+    margin: 35px auto 0 auto;
+    padding: 0 0 50px 80px;
+}
+
+.trail-box a {
+    text-decoration: none;
+    color: #999999;
+}
+
+.trail-box a:hover {
+    color: #fff;
+}
+
+/* 响应式布局 */
+@media (min-width: 768px) {
+    .an {
+        width: 390px;
+    }
+}
+
+@media (min-width: 992px) {
+    .an {
+        width: 462px;
+    }
+}

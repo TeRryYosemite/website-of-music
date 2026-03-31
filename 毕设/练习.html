@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+    <span style="background-color: brown;">111</span><br/>
+    <span style="background-color:pink ;">222</span>
+    <span style="background-color: yellow;">333</span>
+
+    <table border="1" cellspacing="0" width="500" height="250">
+        <thead>
+            <tr>
+                <th>表头1</th>
+                <th>表头2</th>
+                <th>表头3</th>
+                </tr>
+                </thead>
+                <tbody align="left">
+                    <tr>
+                        <td align="left" rowspan="2">111</td>
+                        <td colspan="2">222</td>
+                        </tr>
+                        <tr>
+                            <td>555</td>
+                            <td>666</td>
+                            </tr>
+                            </tbody>
+                            </table>
+
+   
+    <div id="header" style="background-color: aqua;">
+        <h1 style="color: pink;margin-bottom: 0;">主要的网页标题</h1></div>
+        <div id="menu" style="background-color: blue;height: 200px;width: 100px;float: left;">
+            <b>菜单</b><br>
+            HTML<br>
+            CSS<br>
+            JavaScript<br>
+            </div>
+            <div id="content" style="background-color:#EEEEEE;height:200px;width:400px;float:left;">
+                内容在这里</div>
+                <div id="footer" style="background-color: yellow;text-align: center;clear: both;width: 500px;"><b>结尾</b></div>
+                <div id="content" style="background: pink;;width: 500px;height: auto;" >你好呀</div> 
+
+                <form action="/" method="post">
+                    账号：<input type="text" name="zhanghao" placeholder="请输入账号"><br>
+                    密码：<input type="password" name="mima" placeholder="请输入密码"><br>
+                    <button type="button">登录</button></form>
+                    <p id="demo">敲敲~</p>
+                    <script>
+                        function myfunction()
+                        {
+                            x=document.getElementById("demo")
+                            x.style.color="red";
+                        }
+                    </script>
+                    <button type="button" onclick="myfunction()">点击</button>
+</body>   
+</html>

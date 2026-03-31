@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Free Bootstrap Themes" />
+    <meta name="author" content="" />
+    <title>Music Website</title>
+    <link href="css2/bootstrap.min.css" rel="stylesheet">
+    <link href="css2/style.css" rel="stylesheet">
+    <link href="font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <link href='http://fonts.googleapis.com/css?family=Shadows+Into+Light' rel='stylesheet' type='text/css'>
+	<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分享心事</title>
+    
+</head>
+<body>
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header page-scroll">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand page-scroll" href="index.html">喜欢过网易云</a>
+            </div>
+            <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+          <ul class="nav navbar-nav navbar-right">
+              <li>
+                  <a class="page-scroll" href="主页面.html">首页</a>
+              </li>
+              <li>
+                  <a class="page-scroll" href="音乐库.html">音乐库</a>
+              </li>
+              <li>
+                  <a class="page-scroll" href="login.html">登录</a>
+              </li>
+              <li>
+                  <a class="page-scroll" href="联系我们.html">联系我们</a>
+              </li>
+          </ul>
+      </div>
+            <!-- /.navbar-collapse -->
+        </div>
+        <!-- /.container-fluid -->
+    </nav>
+    <!-- Navigation -->
+    
+    <!-- /////////////////////////////////////////Header -->
+    <header id="page-top">
+        <video autoplay muted loop id="header-video" style="width: 100%; height: 100%; object-fit: cover;">
+            <source src="/video/" type="video/mp4">
+            您的浏览器不支持 HTML5 视频。
+        </video>
+        <div class="wrap-header">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="intro-text">
+                            <div class="intro-lead-in">Welcome To Our Studio!</div>
+                            <div class="intro-heading">It's Nice To Meet You</div>
+                        </div>
+                        <a href="single.html" class="btn btn-1">一起去看海吧</a>
+                        <a href="contact.html" class="btn btn-2">小惊喜</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="gradient-line clearfix">
+      <div style="background: none repeat scroll 0% 0% #F69087;"></div>
+      <div style="background: none repeat scroll 0% 0% #85CCB1;"></div>
+      <div style="background: none repeat scroll 0% 0% #966b20;"></div>
+      <div style="background: none repeat scroll 0% 0% #85A9B3;"></div>
+      <div style="background: none repeat scroll 0% 0% #B0CB7A;"></div>
+    </div>
+    
+    <div class="container">
+        <h2>最新帖子</h2>
+        <div id="post-list">
+            <!-- 帖子将在此显示 -->
+            有没有好的音乐推荐？最近想找些新歌听。
+        </div>
+        <h2>发布新帖子</h2>
+        <div class="post-form">
+            <textarea id="post-content" placeholder="在这里分享你的心事..."></textarea>
+            <button id="post-button">发布</button>
+        </div>
+    </div>
+
+    <script>
+        function submitPost() {
+            const postContent = document.getElementById("post-content").value.trim();
+            if (postContent !== "") {
+                const postDiv = document.createElement("div");
+                postDiv.className = "post";
+                const postParagraph = document.createElement("p");
+                postParagraph.textContent = postContent;
+                postDiv.appendChild(postParagraph);
+                const postList = document.getElementById("post-list");
+                postList.appendChild(postDiv);
+                document.getElementById("post-content").value = "";
+                window.scrollTo(0, document.body.scrollHeight);
+            }
+        }
+
+        document.getElementById("post-button").addEventListener("click", submitPost);
+    </script>
+</body>
+</html>

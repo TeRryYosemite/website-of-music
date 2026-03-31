@@ -1,0 +1,59 @@
+body {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow: auto;
+    background: url('../img/sur.jpg') no-repeat center center fixed; 
+    /* 设置背景图的URL，并确保在水平和垂直方向上居中 */
+    background-size: cover; /* 让背景图覆盖整个屏幕 */
+    font-size: 19px; /* 设置字体大小为16像素 */
+    font-family: '楷体', sans-serif; /* 更改字体为 Arial，如果该字体不可用，则使用 sans-serif 作为后备字体 */
+}
+
+img {
+    width: 30%;
+    height: auto;
+    display: inline-block;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    max-width: 750px;
+    padding: 0 16px;
+    margin: 0 auto;
+}
+
+.life {
+    margin-bottom: 0;
+}
+
+button {
+    outline: none;
+}
+
+.alert-tip {
+    /* display: none; */
+    text-align: center;
+}
+
+#my-core {
+    display: none;
+}
+
+.progress {
+    margin: 0;
+}
+
+.layout-container {
+    margin-bottom: 10px;
+}
+
+#statistics {
+    margin-bottom: 8px;
+    padding: 4px 0;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 2px;
+}

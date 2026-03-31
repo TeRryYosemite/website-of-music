@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            height: 100%;
+            font-family: 'Arial', sans-serif;
+        }
+        .container {
+            height: 100%;
+            background-image: url("https://th.bing.com/th/id/R.87e1a88dc7b774ad7b7007217f177361?rik=xNRN8WRxaMCUfg&riu=http%3a%2f%2fpic.bizhi360.com%2fbbpic%2f85%2f1785.jpg&ehk=R%2fLI8f0Tp%2fJSZGVgyC5%2bPCvqqYA5VTGnwCyvD8KxILE%3d&risl=&pid=ImgRaw&r=0");
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-wrapper {
+            background-color: rgba(255, 255, 255, 0.8); /* Add transparency */
+            width: 360px;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
+        }
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-wrapper {
+            margin: 20px 0;
+        }
+        .input-item {
+            display: block;
+            width: calc(100% - 20px);
+            margin-bottom: 15px;
+            padding: 12px 10px;
+            border: none;
+            border-bottom: 2px solid #ccc;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .input-item:focus {
+            border-bottom-color: #a6c1ee;
+        }
+        .input-item::placeholder {
+            color: #ccc;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-image: linear-gradient(to right, #a6c1ee, #fbc2eb);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .msg {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        a {
+            color: #a6c1ee;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-wrapper">
+            <div class="header">登&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;录</div>
+            <div class="form-wrapper">
+                <form action="login.php" method="post" class="form" id="form2">
+                    <input type="text" name="username" placeholder="Username" class="input-item">
+                    <input type="password" name="password" placeholder="Password" class="input-item">
+                    <button type="submit" class="btn">登录</button>
+                </form>
+            </div>
+            <div class="msg">
+                新建一个账户？
+                <a href="index.html">注册</a>
+            </div>
+        </div>
+    </div>
+    <script src="./js/script.js"></script>
+</body>
+</html>
