@@ -67,12 +67,7 @@ onMounted(async () => {
 
 function playAll() {
   if (songs.value.length) {
-    player.playSong({
-      id: songs.value[0].id,
-      song_name: songs.value[0].name,
-      artist: songs.value[0].ar?.map((a) => a.name).join(' / '),
-      cover_url: songs.value[0].al?.picUrl,
-    })
+    player.playList(songs.value)
   }
 }
 </script>
@@ -149,6 +144,7 @@ function playAll() {
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

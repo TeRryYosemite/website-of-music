@@ -78,10 +78,23 @@ def _get(path: str, params: dict = None, cache_key: str = None, cache_ttl: int =
 
 def search(keywords: str, search_type: int = 1, limit: int = 30, offset: int = 0) -> dict:
     """
-    搜索接口
+    搜索接口（旧版，部分关键词可能无结果）
     :param search_type: 1=单曲 10=专辑 100=歌手 1000=歌单
     """
     return _get('/search', params={
+        'keywords': keywords,
+        'type': search_type,
+        'limit': limit,
+        'offset': offset,
+    })
+
+
+def cloudsearch(keywords: str, search_type: int = 1, limit: int = 30, offset: int = 0) -> dict:
+    """
+    云搜索接口（推荐使用，返回完整歌曲信息含封面和时长）
+    :param search_type: 1=单曲 10=专辑 100=歌手 1000=歌单
+    """
+    return _get('/cloudsearch', params={
         'keywords': keywords,
         'type': search_type,
         'limit': limit,
@@ -112,11 +125,11 @@ def song_detail(ids: str) -> dict:
 
 def song_url(song_id: int) -> dict:
     """
-    获取歌曲播放 URL
-    缓存 10 分钟（URL 有效期约 20 分钟）
+    获取歌曲播放 URL (使用 v1 接口和 standard level 以获取更多合法URL)
+    缓存 10 分钟
     """
-    cache_key = f'song:url:{song_id}'
-    return _get('/song/url', params={'id': song_id}, cache_key=cache_key, cache_ttl=600)
+    cache_key = f'song:url:v1:{song_id}'
+    return _get('/song/url/v1', params={'id': song_id, 'level': 'exhigh'}, cache_key=cache_key, cache_ttl=600)
 
 
 def song_lyric(song_id: int) -> dict:
@@ -143,6 +156,14 @@ def personalized(limit: int = 10) -> dict:
 def personalized_new_song(limit: int = 10) -> dict:
     """推荐新歌"""
     return _get('/personalized/newsong', params={'limit': limit}, cache_key='personalized:newsong', cache_ttl=1800)
+
+
+def personal_fm(timestamp: str = None) -> dict:
+    """私人 FM"""
+    params = {}
+    if timestamp:
+        params['timestamp'] = timestamp
+    return _get('/personal_fm', params=params)
 
 
 # ---- 排行榜 ----
@@ -230,3 +251,60 @@ def top_mv(limit: int = 20, offset: int = 0) -> dict:
     """MV 排行榜"""
     return _get('/top/mv', params={'limit': limit, 'offset': offset},
                 cache_key='top:mv', cache_ttl=3600)
+
+
+# ---- QR 扫码登录 ----
+
+def qr_get_key() -> dict:
+    """
+    生成二维码 Key 及图片（base64），供前端展示扫码登录
+    不附加已有 cookie，避免干扰登录流程
+    """
+    import time
+    ts = int(time.time() * 1000)
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            key_resp = client.get(f'{BASE_URL}/login/qr/key', params={'timestamp': ts})
+            key_data = key_resp.json()
+            if key_data.get('code') != 200:
+                return {'code': 500, 'message': '获取二维码Key失败'}
+            key = key_data['data']['unikey']
+
+            qr_resp = client.get(f'{BASE_URL}/login/qr/create', params={
+                'key': key, 'qrimg': 'true', 'timestamp': ts
+            })
+            qr_data = qr_resp.json().get('data', {})
+            return {
+                'code': 200,
+                'key': key,
+                'qrimg': qr_data.get('qrimg', ''),
+                'qrurl': qr_data.get('qrurl', ''),
+            }
+    except Exception as e:
+        return {'code': 500, 'message': f'获取二维码失败：{e}'}
+
+
+def qr_check(key: str) -> dict:
+    """
+    检查二维码扫码状态
+    code: 800=已过期 801=等待扫码 802=已扫码待确认 803=登录成功
+    登录成功时自动将 Cookie 写入 netease_cookie.txt（后续请求无需重启即可生效）
+    """
+    import time
+    ts = int(time.time() * 1000)
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            result = client.get(f'{BASE_URL}/login/qr/check', params={
+                'key': key, 'timestamp': ts
+            }).json()
+            code = result.get('code')
+
+            if code == 803:
+                cookie = result.get('cookie', '')
+                if cookie:
+                    COOKIE_FILE.write_text(cookie, encoding='utf-8')
+                return {'code': 803, 'message': '登录成功', 'cookie_saved': bool(cookie)}
+
+            return {'code': code, 'message': result.get('message', '')}
+    except Exception as e:
+        return {'code': 500, 'message': f'检查登录状态失败：{e}'}

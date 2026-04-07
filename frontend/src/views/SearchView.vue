@@ -1,47 +1,60 @@
 <template>
   <div class="search-view fade-in">
-    <!-- 头部极简搜索区 -->
+    <!-- 头部搜索区 -->
     <header class="search-header">
-      <h1 class="serif-text page-title">寻音觅迹</h1>
-      <p class="subtitle">在浩瀚的旋律之中，遇见触动你灵魂的声音</p>
-      
       <div class="search-bar-wrap">
-        <div class="elegant-input-wrapper">
+        <div class="animated-search-wrapper" :class="{ 'is-expanded': keyword }">
+          <div class="search-icon-box">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              id="Isolation_Mode"
+              data-name="Isolation Mode"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              class="search-icon"
+            >
+              <path
+                d="M18.9,16.776A10.539,10.539,0,1,0,16.776,18.9l5.1,5.1L24,21.88ZM10.5,18A7.5,7.5,0,1,1,18,10.5,7.507,7.507,0,0,1,10.5,18Z"
+              ></path>
+            </svg>
+          </div>
           <input
             id="search-input"
             v-model="keyword"
-            class="input search-input serif-text"
-            placeholder="— 轻敲歌手、曲目，或是一段心情 —"
+            class="input search-input"
+            placeholder="搜索音乐、歌手、歌单"
             @keyup.enter="doSearch"
             @input="onInput"
             autofocus
             autocomplete="off"
           />
           <button v-show="keyword" class="clear-btn" @click="keyword = ''; suggests = []; hasSearched = false">
-            <svg viewBox="0 0 24 24" fill="none" class="clear-icon" stroke="currentColor" stroke-width="1.5">
+            <svg viewBox="0 0 24 24" fill="none" class="clear-icon" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-          <!-- 底部流动线条特效 -->
-          <span class="focus-border"></span>
         </div>
-      </div>
 
-      <!-- 悬浮搜索建议 -->
-      <transition name="dropdown">
-        <ul class="suggest-list" v-if="suggests.length && !hasSearched">
-          <li
-            v-for="(item, idx) in suggests"
-            :key="item.keyword"
-            class="suggest-item serif-text"
-            @click="keyword = item.keyword; doSearch()"
-          >
-            <span class="suggest-num">{{ String(idx + 1).padStart(2, '0') }}</span>
-            <span class="suggest-text">{{ item.keyword }}</span>
-          </li>
-        </ul>
-      </transition>
+        <!-- 悬浮搜索建议 -->
+        <transition name="dropdown">
+          <ul class="suggest-list" v-if="suggests.length && !hasSearched">
+            <li
+              v-for="(item, idx) in suggests"
+              :key="item.keyword"
+              class="suggest-item"
+              @click="keyword = item.keyword; doSearch()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" class="item-icon" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span class="suggest-text">{{ item.keyword }}</span>
+            </li>
+          </ul>
+        </transition>
+      </div>
     </header>
 
     <!-- 主体内容区 -->
@@ -49,35 +62,33 @@
       <!-- 热搜榜（未搜索时显示）-->
       <transition name="fade" mode="out-in">
         <section v-if="!hasSearched" class="hot-section">
-          <div class="section-heading">
-            <h2 class="serif-text tracking-wide">时下灵感榜单</h2>
-            <div class="divider"></div>
-          </div>
+          <h2 class="section-title">热搜榜</h2>
           
           <div class="hot-grid">
             <div
               v-for="(item, idx) in hotList"
               :key="item.searchWord"
-              class="hot-item card"
+              class="hot-item"
               @click="keyword = item.searchWord; doSearch()"
             >
-              <div class="hot-rank serif-text" :class="{ 'is-top': idx < 3 }">
-                {{ String(idx + 1).padStart(2, '0') }}
+              <div class="hot-rank" :class="{ 'is-top': idx < 3 }">
+                {{ idx + 1 }}
               </div>
               <div class="hot-info">
-                <span class="hot-word">{{ item.searchWord }}</span>
+                <div class="hot-word-wrap">
+                  <span class="hot-word" :class="{ 'is-top-word': idx < 3 }">{{ item.searchWord }}</span>
+                  <span class="hot-score" v-if="item.score">{{ item.score }}</span>
+                </div>
                 <span class="hot-desc" v-if="item.content">{{ item.content }}</span>
               </div>
-              <!-- 如果有 iconType，原 API 可能会有热度图标，这里简化处理 -->
-              <div class="hot-score" v-if="item.score">{{ item.score }}</div>
             </div>
           </div>
         </section>
 
         <!-- 搜索结果区 -->
         <section v-else class="result-section">
-          <!-- 文艺风 Tab -->
-          <nav class="tab-bar serif-text">
+          <!-- 导航 Tab -->
+          <nav class="tab-bar">
             <span
               v-for="tab in tabs"
               :key="tab.type"
@@ -86,18 +97,17 @@
               @click="activeTab = tab.type; doSearch()"
             >
               {{ tab.label }}
-              <i class="indicator"></i>
             </span>
           </nav>
 
           <!-- 加载中 -->
-          <div v-if="loading" class="loading-state serif-text">
-            <div class="loader-ripple"></div>
-            <p>正在浩瀚乐库中为您打捞...</p>
+          <div v-if="loading" class="loading-state">
+            <div class="loader-spinner"></div>
+            <p>加载中...</p>
           </div>
 
           <!-- 歌曲结果 -->
-          <div v-else-if="activeTab === 1 && songs.length" class="result-fade">
+          <div v-else-if="activeTab === 1 && songs.length" class="result-fade song-list-container">
             <SongItem v-for="(song, idx) in songs" :key="song.id" :song="song" :index="idx + 1" />
           </div>
 
@@ -108,8 +118,7 @@
 
           <!-- 空状态 -->
           <div v-else class="empty-state">
-            <p class="serif-text">风止处，未寻得回音。</p>
-            <span class="empty-desc">换个词语再试一次吧，或许会有不同的邂逅。</span>
+            <p>很抱歉，未能找到相关搜索结果！</p>
           </div>
         </section>
       </transition>
@@ -134,8 +143,8 @@ const activeTab = ref(1)
 let debounceTimer = null
 
 const tabs = [
-  { label: '聆听·单曲', type: 1 },
-  { label: '沉浸·歌单', type: 1000 },
+  { label: '单曲', type: 1 },
+  { label: '歌单', type: 1000 },
 ]
 
 onMounted(() => {
@@ -197,14 +206,14 @@ function onInput() {
 .search-view {
   display: flex;
   flex-direction: column;
-  min-height: 80vh;
   margin: 0 auto;
-  max-width: 1100px;
+  max-width: 1000px;
   width: 100%;
+  padding: 40px 20px;
 }
 
 .fade-in {
-  animation: fadeIn 0.8s ease backwards;
+  animation: fadeIn 0.4s ease backwards;
 }
 
 @keyframes fadeIn {
@@ -212,217 +221,194 @@ function onInput() {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* --- 头部极简搜索区 --- */
+/* --- 头部搜索区 --- */
 .search-header {
-  text-align: center;
-  padding: 80px 20px 60px;
-  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
 }
 
-.page-title {
-  font-size: 48px;
-  color: var(--color-text-primary);
-  margin-bottom: 24px;
-  letter-spacing: 8px;
-  font-weight: 400;
-}
-
-.subtitle {
-  font-size: 14px;
-  color: var(--color-text-muted);
-  letter-spacing: 4px;
-  margin-bottom: 60px;
-  text-transform: uppercase;
-}
-
-/* 搜索框 - 纯净留白底纹字风 */
 .search-bar-wrap {
   width: 100%;
-  max-width: 720px;
+  max-width: 500px;
   position: relative;
   z-index: 10;
 }
 
-.elegant-input-wrapper {
-  position: relative;
-  width: 100%;
+.animated-search-wrapper {
+  margin: 0 auto;
+  padding: 5px;
+  overflow: hidden;
+  width: 60px;
+  height: 60px;
+  background-color: var(--color-primary); 
+  box-shadow: 2px 2px 20px rgba(0, 0, 0, 0.15);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.search-input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  padding: 16px 40px;
-  font-size: 28px;
-  color: var(--color-text-primary);
-  text-align: center;
-  border-bottom: 1px solid rgba(0,0,0,0.1);
-  transition: all 0.4s ease;
+/* 展开的状态 */
+.animated-search-wrapper:hover,
+.animated-search-wrapper:focus-within,
+.animated-search-wrapper.is-expanded {
+  width: 320px;
 }
 
-.search-input:focus {
-  outline: none;
-  border-bottom: 1px solid transparent; /* 由 focus-border 接管 */
-}
-
-.search-input::placeholder {
-  color: #c4c4c4;
-  font-weight: 300;
-  font-style: italic;
-  font-size: 22px;
-}
-
-/* 底部发散下划线特效 */
-.focus-border {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 0;
-  height: 2px;
-  background-color: var(--color-primary);
-  transition: width 0.6s cubic-bezier(0.2, 1, 0.3, 1), left 0.6s cubic-bezier(0.2, 1, 0.3, 1);
-}
-
-.search-input:focus ~ .focus-border {
-  width: 100%;
-  left: 0;
-}
-
-.clear-btn {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  padding: 10px;
-  transition: color 0.3s, transform 0.3s;
+/* 图标容器，保证居中对齐 */
+.search-icon-box {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  fill: #fff;
 }
+
+.search-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* 输入框区域 */
+.search-input {
+  outline: none;
+  font-size: 18px;
+  background: transparent;
+  width: 100%;
+  color: #fff;
+  font-weight: normal;
+  border: none;
+  padding: 0 16px 0 8px;
+  opacity: 0; 
+  transition: opacity 0.3s ease;
+}
+
+/* 只有在拉伸后才显示输入光标及预置文本 */
+.animated-search-wrapper:hover .search-input,
+.animated-search-wrapper:focus-within .search-input,
+.animated-search-wrapper.is-expanded .search-input {
+  opacity: 1;
+}
+
+.search-input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 清除按钮靠右放置 */
+.clear-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 8px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.3s;
+  flex-shrink: 0;
+}
+
 .clear-btn:hover {
-  color: var(--color-primary);
-  transform: translateY(-50%) rotate(90deg);
+  color: #fff;
 }
 
 .clear-icon {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
 }
 
-/* 下拉建议列表 - 纸质阅读感 */
+/* 下拉建议列表 */
 .suggest-list {
   position: absolute;
-  top: calc(100% + 16px);
-  left: 5%;
-  width: 90%;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
   background: var(--color-surface);
-  box-shadow: 0 30px 60px rgba(0,0,0,0.06);
-  border-radius: 4px;
-  padding: 16px 0;
-  border: 1px solid rgba(0,0,0,0.03);
-  text-align: left;
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
+  padding: 8px 0;
+  border: 1px solid var(--color-border);
   z-index: 20;
 }
+
 .suggest-item {
-  padding: 14px 32px;
-  font-size: 16px;
-  color: var(--color-text-secondary);
+  padding: 10px 20px;
+  font-size: 14px;
+  color: var(--color-text-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: all 0.3s ease;
+  gap: 12px;
+  transition: background 0.2s ease;
 }
+
 .suggest-item:hover {
   background: var(--color-surface-2);
-  color: var(--color-primary);
 }
-.suggest-num {
-  font-family: 'Times New Roman', Times, serif;
-  font-style: italic;
-  color: var(--color-border);
-  font-size: 14px;
-  margin-right: 20px;
-  transition: color 0.3s;
-}
-.suggest-item:hover .suggest-num {
-  color: var(--color-primary-light);
+
+.item-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
 }
 
 /* 动效 */
-.dropdown-enter-active, .dropdown-leave-active { transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.dropdown-enter-from, .dropdown-leave-to { opacity: 0; transform: translateY(-15px) scale(0.98); }
+.dropdown-enter-active, .dropdown-leave-active { transition: all 0.2s ease; }
+.dropdown-enter-from, .dropdown-leave-to { opacity: 0; transform: translateY(-10px); }
 
-/* --- 榜单区 --- */
+/* --- 主体内容区 --- */
 .search-main {
   flex: 1;
-  padding: 0 20px 40px;
 }
 
+/* 热搜榜 */
 .hot-section {
-  animation: fadeIn 0.6s ease;
+  animation: fadeIn 0.4s ease;
 }
 
-.section-heading {
-  display: flex;
-  align-items: center;
-  margin-bottom: 30px;
-}
-.section-heading h2 {
-  font-size: 22px;
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
   color: var(--color-text-primary);
-  margin-right: 20px;
+  margin-bottom: 20px;
 }
-.divider {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--color-border), transparent);
-}
-.tracking-wide { letter-spacing: 2px; }
 
-/* 瀑布流/网格排版 */
 .hot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, 1fr);
+  row-gap: 24px;
+  column-gap: 40px;
 }
 
 .hot-item {
   display: flex;
   align-items: center;
-  padding: 20px;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  transition: all 0.3s ease;
   cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+  padding: 8px;
+  margin: -8px;
 }
+
 .hot-item:hover {
-  background: var(--color-surface);
-  transform: translateY(-2px);
-  border-color: rgba(0,0,0,0.1);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+  background: var(--color-surface-2);
 }
 
 .hot-rank {
-  font-size: 28px;
-  font-style: italic;
-  font-weight: 300;
-  color: var(--color-border);
-  width: 40px;
-  margin-right: 16px;
-  text-align: left;
-  transition: color 0.3s;
-}
-.hot-rank.is-top {
-  color: var(--color-primary);
+  font-size: 18px;
   font-weight: 500;
+  color: var(--color-text-muted);
+  width: 32px;
+  text-align: center;
+  margin-right: 12px;
+}
+
+.hot-rank.is-top {
+  color: #ec4141; /* 网易云红 */
 }
 
 .hot-info {
@@ -431,104 +417,130 @@ function onInput() {
   flex-direction: column;
   gap: 4px;
 }
+
+.hot-word-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .hot-word {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 15px;
   color: var(--color-text-primary);
 }
-.hot-desc {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+
+.hot-word.is-top-word {
+  font-weight: bold;
 }
+
 .hot-score {
   font-size: 12px;
   color: var(--color-text-muted);
-  opacity: 0.6;
+  font-weight: normal;
+}
+
+.hot-desc {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* --- 结果区 --- */
 .result-section {
-  padding-top: 20px;
+  padding-top: 10px;
 }
 
 .tab-bar {
   display: flex;
-  justify-content: center;
-  gap: 40px;
-  margin-bottom: 40px;
-}
-.tab-item {
-  font-size: 18px;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  position: relative;
-  padding-bottom: 8px;
-  transition: color 0.3s;
-}
-.tab-item:hover { color: var(--color-text-primary); }
-.tab-item.active {
-  color: var(--color-primary);
-  font-weight: 700;
-}
-.indicator {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0);
-  width: 20px;
-  height: 2px;
-  background: var(--color-primary);
-  transition: transform 0.3s ease;
-}
-.tab-item.active .indicator {
-  transform: translateX(-50%) scaleX(1);
+  gap: 32px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
 }
 
-/* 优美的加载动画 */
+.tab-item {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding-bottom: 12px;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.tab-item:hover {
+  color: var(--color-text-primary);
+}
+
+.tab-item.active {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 10%;
+  width: 80%;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: 3px;
+}
+
+/* 歌曲列表样式继承，稍微收一点间距 */
+.song-list-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 加载动画 */
 .loading-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 80px 0;
   color: var(--color-text-muted);
+  gap: 16px;
 }
-.loader-ripple {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--color-primary-light);
+
+.loader-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
-  margin-bottom: 20px;
-  animation: ripple 1.5s linear infinite;
+  animation: spinner 0.8s linear infinite;
 }
-@keyframes ripple {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2); opacity: 0; }
+
+@keyframes spinner {
+  to { transform: rotate(360deg); }
 }
 
 .result-fade {
-  animation: fadeIn 0.6s ease;
+  animation: fadeIn 0.4s ease;
 }
 
 /* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 80px 0;
+  padding: 100px 0;
 }
+
 .empty-state p {
-  font-size: 24px;
+  font-size: 18px;
   color: var(--color-text-primary);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
+
 .empty-desc {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
 /* 淡入淡出容器过渡 */
-.fade-enter-active, .fade-leave-active { transition: opacity 0.4s ease; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

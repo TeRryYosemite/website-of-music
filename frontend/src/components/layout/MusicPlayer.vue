@@ -53,8 +53,18 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
         </button>
 
-        <button class="ctrl-btn" title="喜欢">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <button 
+          class="ctrl-btn" 
+          :class="{ liked: currentSongLiked }" 
+          @click="handleToggleLike" 
+          :title="currentSongLiked ? '从我喜欢的音乐中移除' : '添加到我喜欢的音乐'"
+        >
+          <svg v-if="currentSongLiked" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        </button>
+
+        <button class="ctrl-btn" @click="handleAddToPlaylist" title="添加到歌单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
         </button>
       </div>
 
@@ -125,24 +135,41 @@
           </div>
         </div>
 
-        <!-- 右侧：滚动的歌词 -->
-        <div class="lyric-right" ref="lyricWrapRef">
-          <div class="lyric-scroll" :style="{ transform: `translateY(${lyricOffset}px)` }">
-            <template v-if="parsedLyrics.length > 0">
-              <p 
-                v-for="(line, idx) in parsedLyrics" 
-                :key="idx"
-                class="lyric-line serif-text"
-                :class="{ 'active': activeLyricIndex === idx }"
-              >
-                {{ line.text }}
-              </p>
-            </template>
-            <template v-else>
-              <p class="lyric-line serif-text active" style="opacity: 0.8;">
-                 {{ isLyricLoading ? '正在连接声波...' : (lyricError || '此曲暂无歌词...') }}
-              </p>
-            </template>
+        <!-- 右侧：歌词区（含自定义滑块） -->
+        <div class="lyric-area" @wheel.prevent="onLyricWheel">
+          <!-- 歌词文字区 -->
+          <div class="lyric-right" ref="lyricWrapRef">
+            <div class="lyric-scroll" :style="{ transform: `translateY(${lyricOffset}px)` }">
+              <template v-if="parsedLyrics.length > 0">
+                <p 
+                  v-for="(line, idx) in parsedLyrics" 
+                  :key="idx"
+                  class="lyric-line serif-text"
+                  :class="{ 'active': activeLyricIndex === idx }"
+                >
+                  {{ line.text }}
+                </p>
+              </template>
+              <template v-else>
+                <p class="lyric-line serif-text active" style="opacity: 0.8;">
+                   {{ isLyricLoading ? '正在连接声波...' : (lyricError || '此曲暂无歌词...') }}
+                </p>
+              </template>
+            </div>
+          </div>
+
+          <!-- 自定义竖向滑块 -->
+          <div 
+            class="lyric-scrollbar" 
+            ref="scrollbarRef"
+            v-if="parsedLyrics.length > 0"
+            @mousedown.stop="onScrollbarTrackClick"
+          >
+            <div 
+              class="lyric-scrollbar-thumb"
+              :style="{ top: thumbTop + 'px', height: thumbHeight + 'px' }"
+              @mousedown.stop="onThumbDragStart"
+            ></div>
           </div>
         </div>
       </div>
@@ -154,9 +181,14 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import { usePlayerStore } from '../../store/player'
+import { useLike } from '../../composables/useLike'
+import { usePlaylist } from '../../composables/usePlaylist'
 import { getSongLyric } from '../../api/music'
 
 const player = usePlayerStore()
+const { isLiked, toggleLike } = useLike()
+const { openAddToPlaylist } = usePlaylist()
+
 const audioRef = ref(null)
 const progressRef = ref(null)
 const volRef = ref(null)
@@ -168,9 +200,55 @@ let isDraggingVol = false
 const isDetailShow = ref(false)
 const parsedLyrics = ref([])
 const activeLyricIndex = ref(0)
-const lyricOffset = ref(0) 
+const lyricOffset = ref(0)
 const isLyricLoading = ref(false)
-const lyricError = ref('') // 新增错误及提示机制
+const lyricError = ref('')
+
+// 滑块相关状态
+const scrollbarRef = ref(null)
+const thumbHeight = ref(40)
+const thumbTop = ref(0)
+let isDraggingThumb = false
+let dragStartY = 0
+let dragStartOffset = 0
+let userScrollResumeTimer = null
+const isUserControlling = ref(false)
+
+// 当前歌曲是否在"我喜欢的音乐"中
+const currentSongLiked = computed(() => {
+  return player.currentSong ? isLiked(player.currentSong.id) : false
+})
+
+// 切换当前歌曲的喜欢状态
+async function handleToggleLike() {
+  if (!player.currentSong) return
+  await toggleLike({
+    id: player.currentSong.id,
+    name: player.currentSong.song_name || player.currentSong.name,
+    ar: player.currentSong.ar || [{ name: player.currentSong.artist }],
+    al: { 
+      picUrl: player.currentSong.cover_url,
+      name: player.currentSong.album || ''
+    },
+    dt: player.currentSong.duration || player.currentSong.dt,
+  })
+}
+
+// 添加当前歌曲到歌单
+function handleAddToPlaylist() {
+  if (!player.currentSong) return
+  openAddToPlaylist({
+    id: player.currentSong.id,
+    name: player.currentSong.song_name || player.currentSong.name,
+    ar: player.currentSong.ar || [{ name: player.currentSong.artist }],
+    al: { 
+      picUrl: player.currentSong.cover_url,
+      name: player.currentSong.album || ''
+    },
+    dt: player.currentSong.duration || player.currentSong.dt,
+    cover_url: player.currentSong.cover_url,
+  })
+}
 
 // 进度与状态
 const progressPercent = computed(() => {
@@ -186,7 +264,18 @@ const modeLabel = computed(() => {
 // === 监听与事件 ===
 watch(() => player.isPlaying, (val) => {
   if (!audioRef.value) return
-  val ? audioRef.value.play().catch(() => {}) : audioRef.value.pause()
+  if (val) {
+    audioRef.value.play().catch((e) => {
+      if (e.name === 'NotAllowedError') {
+        // 浏览器策略拦截，用户需手动点击播放
+        console.warn('[播放器] 浏览器拦截自动播放。')
+        player.isPlaying = false
+      }
+      // AbortError 等其他错误是正常的，交由 onCanPlay 处理，不改变 isPlaying
+    })
+  } else {
+    audioRef.value.pause()
+  }
 })
 
 function onTimeUpdate() {
@@ -316,15 +405,112 @@ function updateLyricScroll() {
   const time = player.currentTime
   let idx = parsedLyrics.value.findIndex(l => l.time > time) - 1
   if (idx < 0 && parsedLyrics.value.length > 0 && time >= parsedLyrics.value[0].time) {
-     idx = 0 // 第一句前面一点点
+     idx = 0
   } 
-  if (idx === -2) idx = parsedLyrics.value.length - 1 // 最后一局
+  if (idx === -2) idx = parsedLyrics.value.length - 1
   
   if (idx !== activeLyricIndex.value) {
     activeLyricIndex.value = Math.max(0, idx)
-    // 假设每行行高约 60px (带 margin)，屏幕中间约为偏移基准
-    lyricOffset.value = -(activeLyricIndex.value * 60) + 180 
+    if (!isUserControlling.value) {
+      applyLyricOffset(activeLyricIndex.value)
+    }
   }
+}
+
+// 根据行号计算并应用 offset
+function applyLyricOffset(idx) {
+  lyricOffset.value = -(idx * 60) + 180
+  updateThumbPosition(idx)
+}
+
+// 更新滑块位置
+function updateThumbPosition(idx) {
+  if (!scrollbarRef.value || !parsedLyrics.value.length) return
+  const total = parsedLyrics.value.length
+  const barH = scrollbarRef.value.clientHeight
+  // 滑块高度：至少 30px，最多占 1/3
+  thumbHeight.value = Math.max(30, Math.min(barH / 3, barH / total * 5))
+  // 滑块位置
+  const usable = barH - thumbHeight.value
+  thumbTop.value = Math.round((idx / Math.max(1, total - 1)) * usable)
+}
+
+// 点击滑轨跳转
+function onScrollbarTrackClick(e) {
+  if (!scrollbarRef.value || !parsedLyrics.value.length) return
+  const rect = scrollbarRef.value.getBoundingClientRect()
+  const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+  const targetIdx = Math.round(ratio * (parsedLyrics.value.length - 1))
+  jumpToLyricIdx(targetIdx)
+}
+
+// 拖拽滑块开始
+function onThumbDragStart(e) {
+  isDraggingThumb = true
+  dragStartY = e.clientY
+  dragStartOffset = thumbTop.value
+  isUserControlling.value = true
+  clearTimeout(userScrollResumeTimer)
+
+  const onMove = (ev) => {
+    if (!isDraggingThumb || !scrollbarRef.value) return
+    const barH = scrollbarRef.value.clientHeight
+    const usable = barH - thumbHeight.value
+    const newTop = Math.max(0, Math.min(usable, dragStartOffset + ev.clientY - dragStartY))
+    thumbTop.value = newTop
+    // 根据滑块位置求行号
+    const ratio = usable > 0 ? newTop / usable : 0
+    const idx = Math.round(ratio * (parsedLyrics.value.length - 1))
+    activeLyricIndex.value = idx
+    lyricOffset.value = -(idx * 60) + 180
+  }
+
+  const onUp = () => {
+    isDraggingThumb = false
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    // 2秒后恢复自动跟随
+    userScrollResumeTimer = setTimeout(() => {
+      isUserControlling.value = false
+    }, 2000)
+  }
+
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
+}
+
+// 点击某行跳转
+function jumpToLyricIdx(idx) {
+  isUserControlling.value = true
+  clearTimeout(userScrollResumeTimer)
+  activeLyricIndex.value = idx
+  applyLyricOffset(idx)
+  userScrollResumeTimer = setTimeout(() => {
+    isUserControlling.value = false
+  }, 2000)
+}
+
+// 鼠标滚轮自由滑动歌词
+function onLyricWheel(e) {
+  if (!parsedLyrics.value.length) return
+  isUserControlling.value = true
+  clearTimeout(userScrollResumeTimer)
+
+  // 直接把滚轮位移加到 offset 上，deltaY 向下为正，歌词要向上移（offset 变小）
+  lyricOffset.value -= e.deltaY * 0.8
+
+  // 同步更新高亮行（用 offset 反推当前在哪行）
+  const idx = Math.round((180 - lyricOffset.value) / 60)
+  const clamped = Math.max(0, Math.min(parsedLyrics.value.length - 1, idx))
+  if (clamped !== activeLyricIndex.value) {
+    activeLyricIndex.value = clamped
+    updateThumbPosition(clamped)
+  }
+
+  // 2 秒后恢复自动跟随
+  userScrollResumeTimer = setTimeout(() => {
+    isUserControlling.value = false
+  }, 2000)
 }
 
 function toggleDetail() {
@@ -341,7 +527,15 @@ watch(() => player.currentUrl, (url) => {
   if (!audioRef.value || !url) return
   audioRef.value.load()
   if (player.isPlaying) {
-    audioRef.value.play().catch(() => {})
+    // 注意：load() 后立刻调用 play() 会收到 AbortError，这是完全正常的浏览器行为。
+    // 不要将 AbortError 视为错误，交由下面的 onCanPlay 事件来完成真正的播放启动。
+    audioRef.value.play().catch((e) => {
+      if (e.name === 'NotAllowedError') {
+        console.warn('[播放器] 浏览器拦截自动播放。')
+        player.isPlaying = false
+      }
+      // AbortError 不干预，等 onCanPlay 触发后会自动续播
+    })
   }
   // 切换歌曲时清空并且重新请求歌词
   if (isDetailShow.value) {
@@ -365,8 +559,15 @@ function onEnded() {
 }
 
 function onCanPlay() {
+  // audio 库准备好可播放的时候自动播放，这是切没歌后自动续播的核心钩子
   if (player.isPlaying && audioRef.value) {
-    audioRef.value.play().catch(() => {})
+    audioRef.value.play().catch((e) => {
+      if (e.name === 'NotAllowedError') {
+        console.warn('[播放器] onCanPlay 拦截：请手动点击播放。')
+        player.isPlaying = false
+      }
+      // AbortError 等其他错误正常，不干预
+    })
   }
 }
 
@@ -567,6 +768,10 @@ function formatTime(seconds) {
   opacity: 0.3;
   cursor: not-allowed;
   transform: none;
+}
+
+.ctrl-btn.liked {
+  color: #ec4141;
 }
 
 .play-btn {
@@ -868,9 +1073,18 @@ function formatTime(seconds) {
   letter-spacing: 1px;
 }
 
+/* 歌词区容器（歌词文字 + 滑块） */
+.lyric-area {
+  flex: 1.2;
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  overflow: hidden;
+}
+
 /* 右侧滚动歌词 */
 .lyric-right {
-  flex: 1.2;
+  flex: 1;
   position: relative;
   overflow: hidden;
   height: 100%;
@@ -902,6 +1116,45 @@ function formatTime(seconds) {
   font-weight: 500;
   text-shadow: 0 2px 10px rgba(0,0,0,0.8);
 }
+
+/* 竖向自定义滑块 */
+.lyric-scrollbar {
+  width: 4px;
+  flex-shrink: 0;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+  align-self: center;
+}
+
+.lyric-scrollbar:hover {
+  width: 6px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lyric-scrollbar-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  cursor: grab;
+  transition: background 0.2s ease, left 0.2s ease, right 0.2s ease;
+  min-height: 30px;
+}
+
+.lyric-scrollbar:hover .lyric-scrollbar-thumb {
+  background: #fff;
+}
+
+.lyric-scrollbar-thumb:active {
+  cursor: grabbing;
+  background: #fff;
+}
+
 
 /* 上滑淡入动效 */
 .slide-up-enter-active, .slide-up-leave-active {

@@ -9,8 +9,10 @@ urlpatterns = [
     path('banner/', views.BannerView.as_view(), name='music-banner'),
     path('personalized/', views.PersonalizedView.as_view(), name='music-personalized'),
     path('personalized/newsong/', views.PersonalizedNewSongView.as_view(), name='music-personalized-newsong'),
+    path('personal_fm/', views.PersonalFmView.as_view(), name='music-personal-fm'),
     # 搜索
     path('search/', views.SearchView.as_view(), name='music-search'),
+    path('cloudsearch/', views.CloudSearchView.as_view(), name='music-cloudsearch'),
     path('search/hot/', views.SearchHotView.as_view(), name='music-search-hot'),
     path('search/suggest/', views.SearchSuggestView.as_view(), name='music-search-suggest'),
     # 歌曲
@@ -34,4 +36,7 @@ urlpatterns = [
     path('comment/music/', views.SongCommentsView.as_view(), name='song-comments'),
     # MV
     path('top/mv/', views.TopMVView.as_view(), name='top-mv'),
+    # QR 扫码登录
+    path('qr/key/', views.QrKeyView.as_view(), name='qr-key'),
+    path('qr/status/', views.QrStatusView.as_view(), name='qr-status'),
 ]

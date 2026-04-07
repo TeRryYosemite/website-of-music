@@ -7,10 +7,16 @@ import api from './index'
 export const getBanner = () => api.get('/music/banner/')
 export const getPersonalized = (limit = 10) => api.get('/music/personalized/', { params: { limit } })
 export const getPersonalizedNewSong = (limit = 10) => api.get('/music/personalized/newsong/', { params: { limit } })
+export const getPersonalFm = () => {
+  const token = localStorage.getItem('access_token')
+  return api.get('/music/personal_fm/', { params: { timestamp: Date.now(), token } })
+}
 
 // 搜索
 export const search = (keywords, type = 1, limit = 30, offset = 0) =>
   api.get('/music/search/', { params: { keywords, type, limit, offset } })
+export const cloudsearch = (keywords, type = 1, limit = 30, offset = 0) =>
+  api.get('/music/cloudsearch/', { params: { keywords, type, limit, offset } })
 export const getSearchHot = () => api.get('/music/search/hot/')
 export const getSearchSuggest = (keywords) => api.get('/music/search/suggest/', { params: { keywords } })
 
@@ -42,3 +48,4 @@ export const getSongComments = (id, limit = 20, offset = 0) =>
 
 // MV
 export const getTopMV = (limit = 20, offset = 0) => api.get('/music/top/mv/', { params: { limit, offset } })
+

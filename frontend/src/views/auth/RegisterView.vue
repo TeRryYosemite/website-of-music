@@ -3,7 +3,7 @@
     <div class="auth-card">
       <div class="auth-logo">♪</div>
       <h1 class="auth-title">创建账号</h1>
-      <p class="auth-sub">加入云间音乐，发现好听的声音</p>
+      <p class="auth-sub">加入音纪，发现好听的声音</p>
 
       <form class="auth-form" @submit.prevent="handleRegister">
         <div class="form-group">

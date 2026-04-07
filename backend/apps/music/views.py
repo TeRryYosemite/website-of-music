@@ -37,6 +37,16 @@ class PersonalizedNewSongView(APIView):
         return Response(data)
 
 
+class PersonalFmView(APIView):
+    """私人 FM GET /api/music/personal_fm/"""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        timestamp = request.query_params.get('timestamp')
+        data = services.personal_fm(timestamp=timestamp)
+        return Response(data)
+
+
 class SearchView(APIView):
     """搜索 GET /api/music/search/?keywords=xxx&type=1&limit=30&offset=0"""
     permission_classes = [permissions.AllowAny]
@@ -51,6 +61,23 @@ class SearchView(APIView):
             return Response({'code': 400, 'message': '请输入搜索关键词'}, status=400)
 
         data = services.search(keywords, search_type, limit, offset)
+        return Response(data)
+
+
+class CloudSearchView(APIView):
+    """云搜索（推荐）GET /api/music/cloudsearch/?keywords=xxx&type=1&limit=30&offset=0"""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        keywords = request.query_params.get('keywords', '')
+        search_type = int(request.query_params.get('type', 1))
+        limit = int(request.query_params.get('limit', 30))
+        offset = int(request.query_params.get('offset', 0))
+
+        if not keywords:
+            return Response({'code': 400, 'message': '请输入搜索关键词'}, status=400)
+
+        data = services.cloudsearch(keywords, search_type, limit, offset)
         return Response(data)
 
 
@@ -235,3 +262,22 @@ class TopMVView(APIView):
         offset = int(request.query_params.get('offset', 0))
         data = services.top_mv(limit, offset)
         return Response(data)
+
+
+class QrKeyView(APIView):
+    """获取 QR 登录二维码 GET /api/music/qr/key/"""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        return Response(services.qr_get_key())
+
+
+class QrStatusView(APIView):
+    """检查 QR 登录状态 GET /api/music/qr/status/?key=xxx"""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        key = request.query_params.get('key', '')
+        if not key:
+            return Response({'code': 400, 'message': '请提供key'}, status=400)
+        return Response(services.qr_check(key))

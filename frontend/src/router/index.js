@@ -22,6 +22,12 @@ const routes = [
         meta: { title: '搜索' },
       },
       {
+        path: 'personal-fm',
+        name: 'personal-fm',
+        component: () => import('../views/PersonalFmView.vue'),
+        meta: { title: '私人 FM', requiresAuth: true },
+      },
+      {
         path: 'ranking',
         name: 'ranking',
         component: () => import('../views/RankingView.vue'),
@@ -32,6 +38,30 @@ const routes = [
         name: 'playlist',
         component: () => import('../views/PlaylistView.vue'),
         meta: { title: '歌单详情' },
+      },
+      {
+        path: 'my-playlist/:id',
+        name: 'my-playlist',
+        component: () => import('../views/MyPlaylistView.vue'),
+        meta: { title: '我的歌单', requiresAuth: true },
+      },
+      {
+        path: 'my-liked-songs',
+        name: 'my-liked-songs',
+        component: () => import('../views/MyLikedSongsView.vue'),
+        meta: { title: '我喜欢的音乐', requiresAuth: true },
+      },
+      {
+        path: 'my-favorites',
+        name: 'my-favorites',
+        component: () => import('../views/MyFavoritesView.vue'),
+        meta: { title: '我的收藏', requiresAuth: true },
+      },
+      {
+        path: 'recent-play',
+        name: 'recent-play',
+        component: () => import('../views/RecentPlayView.vue'),
+        meta: { title: '最近播放', requiresAuth: true },
       },
       {
         path: 'artist/:id',
@@ -74,7 +104,7 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach((to) => {
   // 更新页面标题
-  document.title = to.meta.title ? `${to.meta.title} - 云间音乐` : '云间音乐'
+  document.title = to.meta.title ? `${to.meta.title} - 音纪` : '音纪'
 
   const userStore = useUserStore()
 

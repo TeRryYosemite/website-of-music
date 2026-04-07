@@ -4,6 +4,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { getSongUrl } from '../api/music'
+import { addPlayHistory } from '../api/user'
 
 export const usePlayerStore = defineStore('player', () => {
   // 当前播放列表
@@ -42,6 +43,42 @@ export const usePlayerStore = defineStore('player', () => {
     }
     await loadCurrentUrl()
     isPlaying.value = true
+    // 记录播放历史到后端
+    recordHistory(song)
+  }
+
+  // 将整个歌曲列表加入播放队列，从指定位置开始播放
+  async function playList(songList, startIndex = 0) {
+    if (!songList || songList.length === 0) return
+    // 替换当前播放队列
+    playlist.value = songList.map(s => ({
+      id: s.id,
+      song_name: s.song_name || s.name,
+      artist: s.artist || (s.ar || s.artists)?.map(a => a.name).join(' / ') || '',
+      album: s.album || (s.al || s.album_obj)?.name || '',
+      cover_url: s.cover_url || (s.al || s.album_obj)?.picUrl || '/img/cd_tou.png',
+      duration: s.duration || s.dt || 0,
+    }))
+    currentIndex.value = startIndex
+    await loadCurrentUrl()
+    isPlaying.value = true
+    // 记录播放历史
+    recordHistory(playlist.value[startIndex])
+  }
+
+  // 记录播放历史（静默发送，不影响播放）
+  function recordHistory(song) {
+    if (!song || !song.id) return
+    addPlayHistory({
+      song_id: song.id,
+      song_name: song.song_name || song.name || '',
+      artist: song.artist || '',
+      album: song.album || '',
+      duration: song.duration || 0,
+      cover_url: song.cover_url || '',
+    }).catch(() => {
+      // 未登录或请求失败时静默忽略
+    })
   }
 
   // 加载当前歌曲 URL
@@ -51,32 +88,42 @@ export const usePlayerStore = defineStore('player', () => {
       const { data } = await getSongUrl(currentSong.value.id)
       const urlInfo = data.data?.[0]
       currentUrl.value = urlInfo?.url || ''
+      if (!currentUrl.value) {
+        alert(`这首歌 (${currentSong.value.song_name || '...'}) 是 VIP 或因版权等限制暂时找不到播放源。`)
+      }
     } catch {
       currentUrl.value = ''
     }
   }
 
   // 上一首
-  function prevSong() {
+  async function prevSong() {
     if (hasPrev.value) {
       currentIndex.value--
-      loadCurrentUrl()
+      await loadCurrentUrl()
       isPlaying.value = true
+      recordHistory(currentSong.value)
     }
   }
 
   // 下一首
-  function nextSong() {
+  async function nextSong() {
     if (playMode.value === 'shuffle') {
       const idx = Math.floor(Math.random() * playlist.value.length)
       currentIndex.value = idx
     } else if (hasNext.value) {
       currentIndex.value++
     } else if (playMode.value === 'sequence') {
+      // 序列模式播到最末，跳回第一首
       currentIndex.value = 0
+    } else {
+      // 其他模式下已是最后一首，不做任何处理
+      isPlaying.value = false
+      return
     }
-    loadCurrentUrl()
+    await loadCurrentUrl()
     isPlaying.value = true
+    recordHistory(currentSong.value)
   }
 
   // 切换播放/暂停
@@ -97,6 +144,6 @@ export const usePlayerStore = defineStore('player', () => {
     playlist, currentIndex, isPlaying, volume,
     currentTime, duration, playMode, currentUrl,
     currentSong, hasPrev, hasNext,
-    playSong, prevSong, nextSong, togglePlay, togglePlayMode,
+    playSong, playList, prevSong, nextSong, togglePlay, togglePlayMode,
   }
 })

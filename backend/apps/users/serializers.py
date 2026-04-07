@@ -30,10 +30,49 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     """用户基本信息序列化器"""
+    avatar = serializers.SerializerMethodField()
+    
     class Meta:
         model = User
         fields = ('id', 'username', 'email', 'avatar', 'bio', 'date_joined')
         read_only_fields = ('id', 'date_joined')
+    
+    def get_avatar(self, obj):
+        """返回头像完整URL"""
+        if obj.avatar:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.avatar.url)
+            return obj.avatar.url
+        return None
+    
+    def update(self, instance, validated_data):
+        """更新用户信息，处理头像上传"""
+        # 从 request.FILES 中获取头像文件
+        request = self.context.get('request')
+        if request and 'avatar' in request.FILES:
+            instance.avatar = request.FILES['avatar']
+        
+        # 更新其他字段
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        
+        instance.save()
+        return instance
+    
+    def validate_avatar_file(self, value):
+        """验证头像文件（用于update时）"""
+        if value:
+            # 验证文件大小（2MB）
+            if value.size > 2 * 1024 * 1024:
+                raise serializers.ValidationError('头像文件大小不能超过 2MB')
+            
+            # 验证文件类型
+            valid_types = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif']
+            if value.content_type not in valid_types:
+                raise serializers.ValidationError('头像只支持 JPG、PNG、GIF 格式')
+        
+        return value
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -56,14 +95,39 @@ class UserLikedSongSerializer(serializers.ModelSerializer):
 class PlaylistSerializer(serializers.ModelSerializer):
     """歌单序列化器"""
     song_count = serializers.SerializerMethodField()
+    cover = serializers.ImageField(required=False, allow_null=True, write_only=True)
+    cover_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Playlist
-        fields = ('id', 'name', 'description', 'cover_url', 'is_public', 'song_count', 'created_at', 'updated_at')
+        fields = ('id', 'name', 'description', 'cover', 'cover_url', 'is_public', 'song_count', 'created_at', 'updated_at')
         read_only_fields = ('id', 'created_at', 'updated_at')
 
     def get_song_count(self, obj):
         return obj.songs.count()
+    
+    def get_cover_url(self, obj):
+        """返回封面完整URL"""
+        if obj.cover:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.cover.url)
+            return obj.cover.url
+        return obj.cover_url or ''
+    
+    def validate_cover(self, value):
+        """验证封面文件"""
+        if value:
+            # 验证文件大小（2MB）
+            if value.size > 2 * 1024 * 1024:
+                raise serializers.ValidationError('封面文件大小不能超过 2MB')
+            
+            # 验证文件类型
+            valid_types = ['image/jpeg', 'image/png', 'image/jpg']
+            if value.content_type not in valid_types:
+                raise serializers.ValidationError('封面只支持 JPG、PNG 格式')
+        
+        return value
 
 
 class PlaylistSongSerializer(serializers.ModelSerializer):
@@ -78,5 +142,5 @@ class PlayHistorySerializer(serializers.ModelSerializer):
     """播放历史序列化器"""
     class Meta:
         model = PlayHistory
-        fields = ('id', 'song_id', 'song_name', 'artist', 'cover_url', 'played_at')
+        fields = ('id', 'song_id', 'song_name', 'artist', 'album', 'duration', 'cover_url', 'played_at')
         read_only_fields = ('id', 'played_at')

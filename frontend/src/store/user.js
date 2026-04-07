@@ -4,6 +4,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { login, register, getProfile } from '../api/user'
+import { useLike } from '../composables/useLike'
 
 export const useUserStore = defineStore('user', () => {
   // 状态
@@ -22,6 +23,11 @@ export const useUserStore = defineStore('user', () => {
     user.value = data.user
     localStorage.setItem('access_token', data.access)
     localStorage.setItem('refresh_token', data.refresh)
+    
+    // 登录后初始化喜欢列表
+    const { initLikedSongs } = useLike()
+    await initLikedSongs()
+    
     return data
   }
 
@@ -37,6 +43,10 @@ export const useUserStore = defineStore('user', () => {
     try {
       const { data } = await getProfile()
       user.value = data
+      
+      // 获取用户信息后初始化喜欢列表
+      const { initLikedSongs } = useLike()
+      await initLikedSongs()
     } catch {
       // 静默失败
     }
@@ -49,6 +59,10 @@ export const useUserStore = defineStore('user', () => {
     refreshTokenVal.value = null
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
+    
+    // 清空喜欢列表
+    const { resetLikedSongs } = useLike()
+    resetLikedSongs()
   }
 
   return {

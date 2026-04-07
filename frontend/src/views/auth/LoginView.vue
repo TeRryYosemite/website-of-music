@@ -2,7 +2,7 @@
   <div class="auth-page">
     <div class="auth-card">
       <div class="auth-logo">♪</div>
-      <h1 class="auth-title">登录云间音乐</h1>
+      <h1 class="auth-title">登录音纪</h1>
       <p class="auth-sub">欢迎回来，请登录您的账号</p>
 
       <form class="auth-form" @submit.prevent="handleLogin">

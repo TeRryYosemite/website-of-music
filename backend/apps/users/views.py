@@ -43,6 +43,12 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+    
+    def get_serializer_context(self):
+        """传递request到序列化器"""
+        context = super().get_serializer_context()
+        context['request'] = self.request
+        return context
 
 
 # -------- 喜欢歌曲 --------
@@ -53,7 +59,8 @@ class LikedSongListView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return UserLikedSong.objects.filter(user=self.request.user)
+        # 按创建时间倒序排列，最新的在前面
+        return UserLikedSong.objects.filter(user=self.request.user).order_by('-created_at')
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -90,6 +97,12 @@ class PlaylistListView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+    
+    def get_serializer_context(self):
+        """传递request到序列化器"""
+        context = super().get_serializer_context()
+        context['request'] = self.request
+        return context
 
 
 class PlaylistDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -99,6 +112,12 @@ class PlaylistDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return Playlist.objects.filter(user=self.request.user)
+    
+    def get_serializer_context(self):
+        """传递request到序列化器"""
+        context = super().get_serializer_context()
+        context['request'] = self.request
+        return context
 
 
 class PlaylistSongsView(generics.ListCreateAPIView):
@@ -137,7 +156,29 @@ class PlayHistoryView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return PlayHistory.objects.filter(user=self.request.user)[:50]
+        return PlayHistory.objects.filter(user=self.request.user)[:100]
 
     def perform_create(self, serializer):
+        # 同一首歌只保留最新一条：先删除旧记录再创建新的
+        song_id = serializer.validated_data.get('song_id')
+        if song_id:
+            PlayHistory.objects.filter(user=self.request.user, song_id=song_id).delete()
         serializer.save(user=self.request.user)
+
+    def delete(self, request, *args, **kwargs):
+        """清空当前用户全部播放历史 DELETE /api/users/history/"""
+        count, _ = PlayHistory.objects.filter(user=request.user).delete()
+        return Response({'message': f'已清空 {count} 条播放记录'}, status=status.HTTP_200_OK)
+
+
+class PlayHistoryDeleteView(APIView):
+    """删除单条播放记录 DELETE /api/users/history/<id>/"""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request, pk):
+        try:
+            record = PlayHistory.objects.get(pk=pk, user=request.user)
+            record.delete()
+            return Response({'message': '已删除'}, status=status.HTTP_200_OK)
+        except PlayHistory.DoesNotExist:
+            return Response({'message': '记录不存在'}, status=status.HTTP_404_NOT_FOUND)

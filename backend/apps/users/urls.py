@@ -22,4 +22,5 @@ urlpatterns = [
     path('playlists/<int:pk>/songs/<int:song_id>/', views.PlaylistSongDeleteView.as_view(), name='playlist-song-delete'),
     # 播放历史
     path('history/', views.PlayHistoryView.as_view(), name='play-history'),
+    path('history/<int:pk>/', views.PlayHistoryDeleteView.as_view(), name='play-history-delete'),
 ]

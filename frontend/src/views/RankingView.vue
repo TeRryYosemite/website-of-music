@@ -1,16 +1,16 @@
 <template>
   <div class="ranking-view fade-in">
-    <!-- 顶部文艺标题 -->
+    <!-- 顶部标题 -->
     <header class="ranking-header">
-      <h1 class="serif-text page-title">风云雅鉴</h1>
-      <p class="subtitle">记录每一瞬回荡在云端的共鸣与波澜</p>
+      <h1 class="page-title">排行榜</h1>
+      <p class="subtitle">探索最受欢迎的音乐与最新趋势</p>
     </header>
 
     <div class="ranking-layout" v-if="toplists.length">
-      <!-- 左侧：犹如古籍目录般的榜单导航 -->
+      <!-- 左侧：榜单导航 -->
       <aside class="sidebar-nav">
         <!-- 官方榜区 -->
-        <h3 class="serif-text nav-group-title">云端特色</h3>
+        <h3 class="nav-group-title">官方榜</h3>
         <ul class="nav-list">
           <li
             v-for="item in officialLists"
@@ -24,59 +24,56 @@
               <div class="img-mask"></div>
             </div>
             <div class="nav-info">
-              <span class="nav-name serif-text">{{ item.name }}</span>
+              <span class="nav-name">{{ item.name }}</span>
               <span class="nav-update">{{ item.updateFrequency }}</span>
             </div>
           </li>
         </ul>
 
         <!-- 全球榜区 -->
-        <h3 class="serif-text nav-group-title" style="margin-top: 30px;">环球合音</h3>
-        <ul class="nav-list">
+        <h3 class="nav-group-title" style="margin-top: 30px;">全球榜</h3>
+        <ul class="nav-list global-list">
           <li
             v-for="item in globalLists"
             :key="item.id"
-            class="nav-item"
+            class="nav-item global-item"
             :class="{ active: activeId === item.id }"
             @click="selectToplist(item)"
           >
-            <!-- 在全球榜单这里只用文字+小横线，彰显极简 -->
-            <div class="nav-info-global">
-              <span class="nav-name">{{ item.name }}</span>
-            </div>
+            <span class="nav-name">{{ item.name }}</span>
           </li>
         </ul>
       </aside>
 
-      <!-- 右侧：榜单画廊与详情 -->
+      <!-- 右侧：榜单详情与歌曲列表 -->
       <main class="ranking-main" v-if="activeItem">
-        <!-- 动态画廊头图 -->
-        <div class="hero-board card">
+        <!-- 头图区 -->
+        <div class="hero-board">
           <div class="hero-bg" :style="{ backgroundImage: `url(${activeItem.coverImgUrl})` }"></div>
           <div class="hero-glass">
             <img :src="activeItem.coverImgUrl" class="hero-cover" crossorigin="anonymous" />
             <div class="hero-text">
-              <h2 class="serif-text">{{ activeItem.name }}</h2>
+              <h2>{{ activeItem.name }}</h2>
               <div class="hero-meta">
-                <span>更新：{{ activeItem.updateFrequency }}</span>
+                <span>更新时间：{{ activeItem.updateFrequency }}</span>
                 <span v-if="activeItem.trackUpdateTime"> · {{ new Date(activeItem.trackUpdateTime).toLocaleDateString() }}</span>
               </div>
-              <p class="hero-desc serif-text">{{ activeItem.description || '万籁有声，琴心剑胆，在这里寻觅最深刻的旋律。' }}</p>
+              <p class="hero-desc">{{ activeItem.description || '发现流行趋势，聆听热门好歌。' }}</p>
               <button class="btn btn-primary play-all-btn" @click="playAll">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" style="margin-right: 6px;"><path d="M8 5v14l11-7z"/></svg>
-                倾听全卷
+                <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" style="margin-right: 6px;"><path d="M8 5v14l11-7z"/></svg>
+                播放全部
               </button>
             </div>
           </div>
         </div>
 
         <div v-if="loadingSongs" class="loading-state">
-          <div class="loader-ripple"></div>
-          <p class="serif-text">正在翻阅音谱...</p>
+          <div class="loader-spinner"></div>
+          <p>正在加载...</p>
         </div>
 
         <div v-else-if="songs.length" class="songs-container fade-in">
-          <!-- 新花样：前三甲特殊荣誉卡片陈列 -->
+          <!-- 前三名卡片 -->
           <div class="top-three-podium">
             <div 
               v-for="(song, idx) in topThreeSongs" 
@@ -85,24 +82,24 @@
               :class="'rank-' + (idx + 1)"
               @click="playSong(song)"
             >
-              <div class="podium-rank serif-text">NO.{{ idx + 1 }}</div>
+              <div class="podium-rank">{{ idx + 1 }}</div>
               <div class="podium-cover-wrap">
                 <img :src="song.al?.picUrl || '/img/cd_tou.png'" loading="lazy" />
-                <div class="podium-play"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M8 5v14l11-7z"/></svg></div>
+                <div class="podium-play"><svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M8 5v14l11-7z"/></svg></div>
               </div>
               <div class="podium-info">
-                <div class="p-name">{{ song.name }}</div>
-                <div class="p-artist">{{ (song.ar || song.artists)?.map(a => a.name).join(' / ') }}</div>
+                <div class="p-name" :title="song.name">{{ song.name }}</div>
+                <div class="p-artist" :title="(song.ar || song.artists)?.map(a => a.name).join(' / ')">{{ (song.ar || song.artists)?.map(a => a.name).join(' / ') }}</div>
               </div>
             </div>
           </div>
 
           <div class="list-divider">
-            <span class="serif-text">其余佳作</span>
+            <span>歌曲列表</span>
             <div class="line"></div>
           </div>
 
-          <!-- 余下歌曲常规列表 -->
+          <!-- 常规列表 -->
           <div class="rest-songs">
             <SongItem v-for="(song, idx) in restSongs" :key="song.id" :song="song" :index="idx + 4" />
           </div>
@@ -110,7 +107,7 @@
       </main>
     </div>
 
-    <!-- 加载骨架 -->
+    <!-- 加载骨架屏 -->
     <div v-else class="skeleton-layout">
       <div class="sk-left skeleton"></div>
       <div class="sk-right skeleton"></div>
@@ -156,7 +153,6 @@ async function selectToplist(item) {
   try {
     const { data } = await getPlaylistDetail(item.id)
     songs.value = data?.playlist?.tracks || []
-    // 同时也尝试获取歌单描述
     if (data?.playlist?.description) {
       activeItem.value.description = data.playlist.description
     }
@@ -166,26 +162,31 @@ async function selectToplist(item) {
 }
 
 function playSong(song) {
-  player.playSong({
-    id: song.id,
-    song_name: song.name,
-    artist: (song.ar || song.artists)?.map((a) => a.name).join(' / '),
-    cover_url: (song.al || song.album)?.picUrl || '/img/cd_tou.png',
-    duration: song.dt || song.duration,
-  })
+  // 点击前三甲单曲时，也将整个榜单加入队列，从该曲开始播放
+  const idx = songs.value.findIndex(s => s.id === song.id)
+  if (idx >= 0) {
+    player.playList(songs.value, idx)
+  } else {
+    player.playSong({
+      id: song.id,
+      song_name: song.name,
+      artist: (song.ar || song.artists)?.map((a) => a.name).join(' / '),
+      cover_url: (song.al || song.album)?.picUrl || '/img/cd_tou.png',
+      duration: song.dt || song.duration,
+    })
+  }
 }
 
 function playAll() {
   if (songs.value.length) {
-    playSong(songs.value[0])
-    // 理想情况下这里应该把整个列表推入播放器队列
+    player.playList(songs.value)
   }
 }
 </script>
 
 <style scoped>
 .fade-in {
-  animation: fadeIn 0.8s ease backwards;
+  animation: fadeIn 0.6s ease backwards;
 }
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
@@ -197,24 +198,23 @@ function playAll() {
   flex-direction: column;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px 0;
+  padding: 30px;
 }
 
 /* --- 头部标题 --- */
 .ranking-header {
-  text-align: center;
   margin-bottom: 40px;
 }
 .page-title {
-  font-size: 40px;
+  font-size: 36px;
+  font-weight: 800;
   color: var(--color-text-primary);
-  letter-spacing: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
 }
 .subtitle {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-muted);
-  letter-spacing: 2px;
 }
 
 /* --- 布局 --- */
@@ -226,32 +226,31 @@ function playAll() {
 
 /* --- 左侧目录栏 --- */
 .sidebar-nav {
-  width: 240px;
+  width: 260px;
   flex-shrink: 0;
   position: sticky;
   top: 20px;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
-  padding-right: 20px;
+  padding-right: 16px;
 }
 
-/* 自定义滚动条使之美观 */
 .sidebar-nav::-webkit-scrollbar { width: 4px; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
 
 .nav-group-title {
-  font-size: 18px;
-  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-muted);
   margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-border);
-  letter-spacing: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .nav-item {
@@ -259,54 +258,44 @@ function playAll() {
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  padding: 8px;
-  border-radius: var(--radius-sm);
-  transition: all 0.3s ease;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
 }
 .nav-item:hover {
   background: var(--color-surface);
-  transform: translateX(4px);
 }
 .nav-item.active {
-  background: var(--color-primary-light);
-  transform: translateX(4px);
-}
-.nav-item.active * {
-  color: var(--color-primary-dark);
+  background: var(--color-surface-2);
 }
 
 .img-wrap {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   position: relative;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  flex-shrink: 0;
 }
 .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
 .img-mask {
-  position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.2), transparent);
+  position: absolute; inset: 0; background: rgba(0,0,0,0.05);
 }
 
-.nav-info { display: flex; flex-direction: column; }
-.nav-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); transition: color 0.3s; }
-.nav-update { font-size: 11px; color: var(--color-text-muted); margin-top: 4px; }
+.nav-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.nav-name { 
+  font-size: 14px; 
+  font-weight: 600; 
+  color: var(--color-text-primary); 
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis;
+}
+.nav-update { font-size: 12px; color: var(--color-text-muted); margin-top: 4px; }
 
-/* 全球榜特殊极简文字态 */
-.nav-info-global {
-  padding: 4px 0;
-  position: relative;
-}
-.nav-info-global::before {
-  content: '';
-  position: absolute; left: -10px; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--color-border);
-  transition: all 0.3s;
-}
-.nav-item:hover .nav-info-global::before,
-.nav-item.active .nav-info-global::before {
-  background: var(--color-primary);
-  transform: scale(1.5);
-}
+/* 全球榜简约列表 */
+.global-list { gap: 4px; }
+.global-item { padding: 12px 16px; }
 
 /* --- 右侧内容区 --- */
 .ranking-main {
@@ -314,50 +303,53 @@ function playAll() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 40px;
 }
 
 /* 画廊头图 */
 .hero-board {
   position: relative;
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  border-radius: var(--radius-md);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 .hero-bg {
   position: absolute; inset: -20px; background-size: cover; background-position: center;
-  filter: blur(20px) saturate(150%); opacity: 0.2; z-index: 1;
+  filter: blur(40px) brightness(0.8); opacity: 0.4; z-index: 1;
 }
 .hero-glass {
   position: relative; z-index: 2; display: flex; padding: 40px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.3));
-  backdrop-filter: blur(10px);
-  gap: 30px; align-items: center;
+  background: linear-gradient(to right, var(--color-surface), transparent);
+  gap: 30px; align-items: flex-end;
 }
 .hero-cover {
-  width: 160px; height: 160px; border-radius: 4px; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+  width: 220px; height: 220px; border-radius: var(--radius-md); box-shadow: var(--shadow-md);
   object-fit: cover;
 }
-.hero-text { flex: 1; }
-.hero-text h2 { font-size: 32px; color: var(--color-text-primary); margin-bottom: 12px; }
-.hero-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 16px; font-family: monospace; }
-.hero-desc { font-size: 14px; line-height: 1.8; color: var(--color-text-secondary); margin-bottom: 24px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.play-all-btn { padding: 10px 24px; font-size: 14px; letter-spacing: 2px; }
+.hero-text { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 220px; }
+.hero-text h2 { font-size: 48px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 12px; line-height: 1.1; letter-spacing: -1px; }
+.hero-meta { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 16px; }
+.hero-desc { font-size: 14px; color: var(--color-text-muted); margin-bottom: 24px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 600px; }
+.play-all-btn { 
+  align-self: flex-start;
+  padding: 12px 32px; 
+  font-size: 15px; 
+  font-weight: 700;
+  border-radius: var(--radius-full);
+}
 
-/* 优美的加载动画 */
+/* 加载状态 */
 .loading-state {
-  display: flex; flex-direction: column; align-items: center; padding: 80px 0; color: var(--color-text-muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 0; color: var(--color-text-muted);
 }
-.loader-ripple {
-  width: 40px; height: 40px; border: 2px solid var(--color-primary-light); border-radius: 50%;
-  margin-bottom: 20px; animation: ripple 1.5s linear infinite;
+.loader-spinner {
+  width: 32px; height: 32px; border: 3px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%;
+  margin-bottom: 16px; animation: spin 0.8s linear infinite;
 }
-@keyframes ripple {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2); opacity: 0; }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* --- 新花样：前三甲特殊荣誉展示 --- */
+/* --- 前三名优胜卡片 --- */
 .top-three-podium {
   display: flex;
   gap: 20px;
@@ -366,46 +358,46 @@ function playAll() {
 .podium-card {
   flex: 1;
   background: var(--color-surface);
-  border-radius: var(--radius-sm);
-  padding: 20px;
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
   text-align: center;
   position: relative;
   cursor: pointer;
-  border-top: 4px solid transparent;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  min-width: 0;
+  border: 1px solid transparent;
 }
-.podium-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+.podium-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--color-border); }
 
-/* 为前三名赋予不同灵魂底色 */
-.rank-1 { border-top-color: #ffd700; background: linear-gradient(180deg, rgba(255,215,0,0.05) 0%, var(--color-surface) 100%); }
-.rank-2 { border-top-color: #c0c0c0; background: linear-gradient(180deg, rgba(192,192,192,0.05) 0%, var(--color-surface) 100%); }
-.rank-3 { border-top-color: #cd7f32; background: linear-gradient(180deg, rgba(205,127,50,0.05) 0%, var(--color-surface) 100%); }
+.rank-1 .podium-rank { color: #f59e0b; font-size: 32px; }
+.rank-2 .podium-rank { color: #9ca3af; }
+.rank-3 .podium-rank { color: #b45309; }
 
 .podium-rank {
-  font-size: 24px; font-weight: 700; color: var(--color-border); margin-bottom: 16px; font-style: italic; letter-spacing: 1px;
+  font-size: 24px; font-weight: 900; color: var(--color-border); margin-bottom: 16px;
 }
 .podium-cover-wrap {
-  width: 100px; height: 100px; margin: 0 auto 16px; border-radius: 50%; position: relative; overflow: hidden;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  width: 120px; height: 120px; margin: 0 auto 20px; border-radius: var(--radius-sm); position: relative; overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
-.podium-cover-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.podium-cover-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
 .podium-play {
-  position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
-  color: #fff; opacity: 0; transition: opacity 0.3s;
+  position: absolute; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
+  color: #fff; opacity: 0; transition: opacity 0.2s; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
-.podium-card:hover .podium-cover-wrap img { transform: scale(1.1) rotate(5deg); }
+.podium-card:hover .podium-cover-wrap img { transform: scale(1.05); }
 .podium-card:hover .podium-play { opacity: 1; }
 
-.p-name { font-size: 15px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-.p-artist { font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.p-name { font-size: 16px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.p-artist { font-size: 13px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 
 /* 分界线 */
-.list-divider { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; color: var(--color-text-muted); }
+.list-divider { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; color: var(--color-text-muted); font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
 .list-divider .line { flex: 1; height: 1px; background: var(--color-border); }
 
 /* --- 骨架屏 --- */
-.skeleton-layout { display: flex; gap: 40px; }
-.sk-left { width: 240px; height: 80vh; border-radius: 8px; }
-.sk-right { flex: 1; height: 80vh; border-radius: 8px; }
+.skeleton-layout { display: flex; gap: 40px; margin-top: 20px; }
+.sk-left { width: 260px; height: 80vh; border-radius: var(--radius-md); }
+.sk-right { flex: 1; height: 80vh; border-radius: var(--radius-lg); }
 </style>
