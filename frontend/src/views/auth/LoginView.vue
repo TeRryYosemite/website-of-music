@@ -37,6 +37,9 @@
       </form>
 
       <p class="auth-footer">
+        <RouterLink to="/forgot-password" class="auth-link forgot-link">忘记密码？</RouterLink>
+      </p>
+      <p class="auth-footer">
         还没有账号？
         <RouterLink to="/register" class="auth-link">立即注册</RouterLink>
       </p>
@@ -166,5 +169,13 @@ async function handleLogin() {
 }
 .auth-link:hover {
   text-decoration: underline;
+}
+
+.forgot-link {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.forgot-link:hover {
+  color: var(--color-primary-light);
 }
 </style>

@@ -7,6 +7,7 @@ import api from './index'
 export const register = (data) => api.post('/users/register/', data)
 export const login = (data) => api.post('/users/login/', data)
 export const refreshToken = (refresh) => api.post('/users/token/refresh/', { refresh })
+export const sendEmailCode = (email) => api.post('/users/send-code/', { email })
 
 // 用户信息
 export const getProfile = () => api.get('/users/profile/')
@@ -49,3 +50,9 @@ export const getPlayHistory = () => api.get('/users/history/')
 export const addPlayHistory = (data) => api.post('/users/history/', data)
 export const clearPlayHistory = () => api.delete('/users/history/')
 export const deletePlayHistoryItem = (id) => api.delete(`/users/history/${id}/`)
+
+// 后台管理
+export const adminGetUsers = () => api.get('/users/admin/users/')
+export const adminDeleteUser = (id) => api.delete(`/users/admin/users/${id}/`)
+export const adminUpdateUser = (id, data) => api.put(`/users/admin/users/${id}/`, data)
+export const adminGetStats = () => api.get('/users/admin/stats/')

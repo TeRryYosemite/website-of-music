@@ -34,8 +34,8 @@ class UserSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'avatar', 'bio', 'date_joined')
-        read_only_fields = ('id', 'date_joined')
+        fields = ('id', 'username', 'email', 'avatar', 'bio', 'date_joined', 'is_superuser')
+        read_only_fields = ('id', 'date_joined', 'is_superuser')
     
     def get_avatar(self, obj):
         """返回头像完整URL"""
@@ -78,6 +78,16 @@ class UserSerializer(serializers.ModelSerializer):
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """自定义 JWT 登录序列化器，登录响应中附带用户信息"""
     def validate(self, attrs):
+        # 在调用父类验证前，我们先检查如果密码正确但 is_active=False 的情况，给出更明确的封禁提示
+        username = attrs.get(self.username_field)
+        password = attrs.get('password')
+        if username and password:
+            user = User.objects.filter(**{self.username_field: username}).first()
+            if user and user.check_password(password):
+                if not user.is_active:
+                    from rest_framework.exceptions import AuthenticationFailed
+                    raise AuthenticationFailed('该账号已被系统封禁')
+
         data = super().validate(attrs)
         # 在 token 响应中额外附带用户信息
         data['user'] = UserSerializer(self.user).data
@@ -144,3 +154,12 @@ class PlayHistorySerializer(serializers.ModelSerializer):
         model = PlayHistory
         fields = ('id', 'song_id', 'song_name', 'artist', 'album', 'duration', 'cover_url', 'played_at')
         read_only_fields = ('id', 'played_at')
+
+
+class AdminUserManageSerializer(serializers.ModelSerializer):
+    """管理员专用的用户管理序列化器"""
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'bio', 'date_joined', 'is_active', 'is_staff', 'is_superuser')
+        read_only_fields = ('id', 'date_joined', 'username')
+

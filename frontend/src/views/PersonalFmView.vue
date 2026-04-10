@@ -1,18 +1,22 @@
 <template>
   <div class="personal-fm-view">
+    <!-- 全屏动态模糊背景（沉浸式视觉体验） -->
+    <div 
+      class="fullscreen-blur-bg" 
+      :style="currentSong?.cover_url ? `background-image: url(${currentSong.cover_url})` : ''"
+      v-if="currentSong"
+    ></div>
+    <div class="bg-overlay"></div>
+
     <div v-if="loading && !currentSong" class="loading-state">
       <div class="loading-ring"></div>
       <p>正在为您连接私人调频...</p>
     </div>
 
-    <div v-else-if="currentSong" class="fm-content">
+    <div v-else-if="currentSong" class="fm-content glass-panel">
       <!-- FM 大封面显示 类似专注模式 -->
       <div class="fm-cover-wrap" :class="{ 'is-playing': playerStore.isPlaying }">
-        <img
-          class="fm-blur-bg"
-          :src="currentSong.cover_url || '/img/cd_tou.png'"
-          alt="background"
-        />
+        <div class="fm-cover-shadow" :style="`background-image: url(${currentSong.cover_url || '/img/cd_tou.png'})`"></div>
         <div class="fm-cover-container">
           <img
             class="fm-cover"
@@ -24,16 +28,17 @@
 
       <div class="fm-info">
         <div class="song-meta">
+          <span class="fm-badge">私人 FM</span>
           <h1 class="song-title">{{ currentSong.song_name }}</h1>
           <p class="song-artist">{{ currentSong.artist }}</p>
         </div>
 
         <div class="fm-controls">
-          <button class="action-btn" @click="toggleLike" :title="isSongLiked ? '取消喜欢' : '喜欢'">
-            <svg v-if="isSongLiked" viewBox="0 0 24 24" fill="#ec4141" stroke="none" width="28" height="28">
+          <button class="action-btn btn-like" @click="toggleLike" :title="isSongLiked ? '取消喜欢' : '喜欢'" :class="{ 'liked': isSongLiked }">
+            <svg v-if="isSongLiked" viewBox="0 0 24 24" fill="currentColor" stroke="none" width="24" height="24">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </button>
@@ -47,8 +52,8 @@
             </svg>
           </button>
 
-          <button class="action-btn" @click="nextFmSong" title="下一首 / 听不惯">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+          <button class="action-btn btn-next" @click="nextFmSong" title="下一首 / 听不惯">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
               <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
             </svg>
           </button>
@@ -56,9 +61,10 @@
       </div>
     </div>
 
-    <div v-else class="error-state">
-      <p>FM 信号获取失败，请确保您已登录网易云账号。</p>
-      <button class="retry-btn" @click="loadPersonalFm">重试</button>
+    <div v-else class="error-state glass-panel">
+      <div class="error-icon">🔌</div>
+      <p>FM 信号获取失败，请确保您已登录状态正常。</p>
+      <button class="retry-btn" @click="loadPersonalFm">重新连接</button>
     </div>
   </div>
 </template>
@@ -161,7 +167,7 @@ onMounted(() => {
 <style scoped>
 .personal-fm-view {
   width: 100%;
-  height: calc(100vh - 150px); /* 留出底部播放器空间 */
+  height: calc(100vh - 150px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -170,18 +176,80 @@ onMounted(() => {
   background: var(--color-bg);
 }
 
+.fullscreen-blur-bg {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(60px) saturate(1.5) brightness(0.8);
+  opacity: 0.15;
+  transition: background-image 1.2s ease-in-out;
+  z-index: 0;
+}
+
+.bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 0%, var(--color-bg) 100%);
+  z-index: 1;
+}
+
 .loading-state, .error-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
   color: var(--color-text-sub);
 }
 
+.glass-panel {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  border-radius: 36px;
+  position: relative;
+  z-index: 2;
+}
+
+/* 适配暗色模式 */
+@media (prefers-color-scheme: dark) {
+  .glass-panel {
+    background: rgba(18, 18, 18, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+  .song-meta h1 {
+    color: #ffffff;
+  }
+  .song-meta p {
+    color: #adb5bd;
+  }
+  .action-btn {
+    color: #f8f9fa;
+  }
+}
+
+.error-state {
+  padding: 40px 60px;
+  border-radius: 24px;
+}
+
+.error-icon {
+  font-size: 48px;
+}
+
 .loading-ring {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-border);
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(var(--color-primary-rgb, 43, 107, 255), 0.2);
   border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -190,56 +258,59 @@ onMounted(() => {
 @keyframes spin { 100% { transform: rotate(360deg); } }
 
 .retry-btn {
-  padding: 8px 24px;
-  border-radius: 20px;
-  background: #e6f7ec;
-  color: #2d7a4f;
-  border: 1px solid #c6e9d0;
+  padding: 10px 28px;
+  border-radius: 24px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s;
+  box-shadow: 0 6px 12px rgba(var(--color-primary-rgb, 43, 107, 255), 0.3);
 }
 
 .retry-btn:hover {
-  background: #d4f0df;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(var(--color-primary-rgb, 43, 107, 255), 0.4);
 }
-
 
 /* FM 内容区 */
 .fm-content {
   width: 100%;
-  max-width: 800px;
+  max-width: 900px;
   display: flex;
   align-items: center;
-  gap: 60px;
-  padding: 40px;
+  gap: 80px;
+  padding: 60px;
+  margin: 0 20px;
 }
 
 .fm-cover-wrap {
   position: relative;
-  width: 360px;
-  height: 360px;
+  width: 340px;
+  height: 340px;
   flex-shrink: 0;
 }
 
-.fm-blur-bg {
+.fm-cover-shadow {
   position: absolute;
-  inset: -20px;
-  width: calc(100% + 40px);
-  height: calc(100% + 40px);
-  object-fit: cover;
-  filter: blur(40px);
-  opacity: 0.2;
+  inset: -10px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px) saturate(1.2);
+  opacity: 0.6;
   border-radius: 20px;
   z-index: 0;
-  transition: opacity 0.5s;
+  transition: all 0.8s;
 }
 
 .fm-cover-container {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   z-index: 1;
 }
 
@@ -247,11 +318,16 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .fm-cover-wrap.is-playing .fm-cover {
-  transform: scale(1.03);
+  transform: scale(1.04);
+}
+
+.fm-cover-wrap.is-playing .fm-cover-shadow {
+  opacity: 0.8;
+  filter: blur(32px) saturate(1.4);
 }
 
 .fm-info {
@@ -261,11 +337,24 @@ onMounted(() => {
   gap: 40px;
 }
 
-.song-meta h1 {
-  font-size: 32px;
+.fm-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(var(--color-primary-rgb, 43, 107, 255), 0.1);
+  color: var(--color-primary);
+  font-size: 13px;
   font-weight: 700;
-  color: var(--color-text);
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+
+.song-meta h1 {
+  font-size: 34px;
+  font-weight: 800;
+  color: #212529; /* 强制黑色，对抗变量污染 */
   margin-bottom: 12px;
+  line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -274,60 +363,73 @@ onMounted(() => {
 
 .song-meta p {
   font-size: 18px;
-  color: var(--color-text-sub);
+  color: #868e96; /* 强制深灰色 */
+  font-weight: 500;
 }
 
 .fm-controls {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
 }
 
 .action-btn {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  border: 1px solid var(--color-border);
   background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  color: #495057; /* 强制图标也为深灰色/黑色 */
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .action-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
   background: var(--color-hover);
-  transform: scale(1.05);
+}
+
+.action-btn.btn-like.liked {
+  color: #ec4141;
+  background: rgba(236, 65, 65, 0.08);
+  border-color: rgba(236, 65, 65, 0.2);
 }
 
 .action-btn.play-btn {
-  width: 72px;
-  height: 72px;
-  background: #e6f7ec;
-  color: #2d7a4f;
-  border-color: #c6e9d0;
+  width: 76px;
+  height: 76px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  box-shadow: 0 10px 24px rgba(var(--color-primary-rgb, 43, 107, 255), 0.35);
 }
 
 .action-btn.play-btn:hover {
-  background: #34a853;
-  color: white;
-  border-color: #34a853;
-  box-shadow: 0 8px 16px rgba(52, 168, 83, 0.3);
+  background: var(--color-primary-light);
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 14px 32px rgba(var(--color-primary-rgb, 43, 107, 255), 0.5);
 }
 
 /* 适配移动端或小屏幕 */
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .fm-content {
     flex-direction: column;
-    gap: 30px;
-    padding: 20px;
+    gap: 40px;
+    padding: 40px 30px;
     text-align: center;
+    border-radius: 28px;
   }
   .fm-cover-wrap {
     width: 280px;
     height: 280px;
+  }
+  .song-meta h1 {
+    font-size: 28px;
   }
   .fm-controls {
     justify-content: center;

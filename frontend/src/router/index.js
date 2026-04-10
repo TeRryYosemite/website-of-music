@@ -75,6 +75,12 @@ const routes = [
         component: () => import('../views/ProfileView.vue'),
         meta: { title: '我的', requiresAuth: true },
       },
+      {
+        path: 'admin',
+        name: 'admin',
+        component: () => import('../views/AdminManageView.vue'),
+        meta: { title: '后台管理', requiresAuth: true },
+      },
     ],
   },
   {
@@ -88,6 +94,12 @@ const routes = [
     name: 'register',
     component: () => import('../views/auth/RegisterView.vue'),
     meta: { title: '注册', guestOnly: true },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: () => import('../views/auth/ForgotPasswordView.vue'),
+    meta: { title: '找回密码' },
   },
   {
     path: '/:pathMatch(.*)*',

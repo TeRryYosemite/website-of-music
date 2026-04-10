@@ -170,3 +170,15 @@ CELERY_BROKER_URL = config('REDIS_URL', default='redis://127.0.0.1:6379/0')
 CELERY_RESULT_BACKEND = config('REDIS_URL', default='redis://127.0.0.1:6379/0')
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
+
+# --- 邮件发送配置（QQ 邮箱 SMTP）---
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.qq.com'
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')  # QQ 邮箱授权码
+DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER', default='')
+
+# --- 验证码缓存有效期（秒）---
+EMAIL_VERIFY_CODE_EXPIRE = 300  # 5 分钟
