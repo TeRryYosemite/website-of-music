@@ -327,13 +327,26 @@ class PlayHistoryView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        from django.utils import timezone
+        import datetime
+        # 自动删除一周前的最近播放，避免造成数据库压力过大
+        one_week_ago = timezone.now() - datetime.timedelta(days=7)
+        PlayHistory.objects.filter(user=self.request.user, played_at__lt=one_week_ago).delete()
+        
         return PlayHistory.objects.filter(user=self.request.user)[:100]
 
     def perform_create(self, serializer):
+        from django.utils import timezone
+        import datetime
         # 同一首歌只保留最新一条：先删除旧记录再创建新的
         song_id = serializer.validated_data.get('song_id')
         if song_id:
             PlayHistory.objects.filter(user=self.request.user, song_id=song_id).delete()
+            
+        # 每次添加新记录时，也顺便清理一周前的数据
+        one_week_ago = timezone.now() - datetime.timedelta(days=7)
+        PlayHistory.objects.filter(user=self.request.user, played_at__lt=one_week_ago).delete()
+        
         serializer.save(user=self.request.user)
 
     def delete(self, request, *args, **kwargs):
